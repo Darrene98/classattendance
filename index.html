@@ -1,0 +1,2540 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#6d5dfc" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Attendance" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <title>Class Attendance & Income</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+
+  <style>
+    :root{
+      --bg:#f4f6f8;--card:#fff;--text:#17202a;--muted:#6b7280;--line:#e5e7eb;
+      --primary:#2563eb;--primary-soft:#eff6ff;--present:#16a34a;--absent:#dc2626;
+      --warn:#b45309;--paid:#0f766e;--shadow:0 1px 3px rgba(0,0,0,.07);
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text)}
+    button,input,select{font:inherit}
+    button{cursor:pointer}
+    .app{max-width:1120px;margin:0 auto;padding:16px 16px 92px}
+    .topbar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}
+    .brand h1{font-size:1.38rem;margin:0}.brand .sub{font-size:.82rem;color:var(--muted);margin-top:3px}
+    .top-actions{display:flex;gap:8px;flex-wrap:wrap}
+    .btn{border:1px solid var(--line);background:#fff;padding:9px 12px;border-radius:10px}
+    .btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+    .btn.danger{color:#b91c1c}
+    .btn.success{background:var(--present);border-color:var(--present);color:#fff}
+    .btn.paid{background:var(--paid);border-color:var(--paid);color:#fff}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px;margin-bottom:14px;box-shadow:var(--shadow)}
+    h2{font-size:1.05rem;margin:0 0 12px}
+    h3{font-size:.95rem;margin:0 0 10px}
+    .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:10px}
+    .c2{grid-column:span 2}.c3{grid-column:span 3}.c4{grid-column:span 4}.c6{grid-column:span 6}.c8{grid-column:span 8}.c9{grid-column:span 9}.c12{grid-column:span 12}
+    label{display:block;font-size:.78rem;color:var(--muted);margin-bottom:5px}
+    input,select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#fff}
+    .small{font-size:.81rem;color:var(--muted)}
+    .badge{display:inline-flex;align-items:center;padding:3px 8px;border-radius:999px;background:var(--primary-soft);font-size:.72rem;margin-left:6px}
+    .hidden{display:none!important}
+    .empty{text-align:center;padding:28px 12px;color:var(--muted)}
+    .notice{padding:10px 12px;border-radius:10px;background:#fff7ed;color:var(--warn);font-size:.83rem;margin-bottom:12px}
+    .student-row{display:grid;grid-template-columns:minmax(160px,1fr) auto auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+    .student-row:last-child{border-bottom:0}
+    .student-name{font-weight:650}
+    .att-btn{border:1px solid var(--line);background:#fff;padding:9px 12px;border-radius:9px;min-width:92px}
+    .att-btn.present.selected{background:var(--present);border-color:var(--present);color:#fff}
+    .att-btn.absent.selected{background:var(--absent);border-color:var(--absent);color:#fff}
+    .toolbar{display:flex;align-items:end;gap:8px;flex-wrap:wrap}
+    .toolbar .grow{flex:1;min-width:180px}
+    table{width:100%;border-collapse:collapse}
+    th,td{text-align:left;padding:9px 7px;border-bottom:1px solid var(--line);font-size:.86rem;vertical-align:middle}
+    th{font-size:.73rem;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+    .money{font-weight:750}
+    .summary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+    .summary{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fafafa}
+    .summary .k{font-size:.74rem;color:var(--muted);text-transform:uppercase}
+    .summary .v{font-size:1.12rem;font-weight:750;margin-top:3px}
+    .weekdays,.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+    .weekdays div{font-size:.72rem;color:var(--muted);text-align:center;padding:4px}
+    .day{min-height:70px;border:1px solid var(--line);border-radius:9px;padding:6px;background:#fff}
+    .day.muted{background:#fafafa;color:#c4c7cc}
+    .day .num{font-size:.75rem;font-weight:700}
+    .day .mark{margin-top:6px;font-size:.74rem;font-weight:750}
+    .day.p{border-color:#86efac;background:#f0fdf4}.day.p .mark{color:var(--present)}
+    .day.a{border-color:#fecaca;background:#fef2f2}.day.a .mark{color:var(--absent)}
+    .day.scheduled:not(.p):not(.a){background:#f8fafc}
+    .days-picker{display:flex;gap:6px;flex-wrap:wrap}
+    .daycheck{display:flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:9px;padding:7px 9px;background:#fff}
+    .daycheck input{width:auto;margin:0}
+    .class-card{background:#fafafa;border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
+    .row-between{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+    .row-actions{display:flex;gap:7px;flex-wrap:wrap}
+    .payment-toggle{white-space:nowrap}
+    .status-paid{color:var(--paid);font-weight:700}.status-unpaid{color:var(--absent);font-weight:700}
+    .bottom-nav{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);z-index:20}
+    .bottom-nav .inner{max-width:1120px;margin:auto;display:grid;grid-template-columns:repeat(4,1fr)}
+    .navbtn{border:0;background:transparent;padding:12px 6px 11px;color:var(--muted);font-size:.78rem}
+    .navbtn.active{color:var(--primary);font-weight:750}
+    .modal{position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:50;display:flex;align-items:center;justify-content:center;padding:18px}
+    .modal-card{width:min(440px,100%);background:#fff;border-radius:16px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+    .modal-card h2{font-size:1.15rem}
+    .modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+    .pill{display:inline-block;border-radius:999px;padding:4px 8px;font-size:.72rem;background:#f3f4f6}
+    @media(max-width:760px){
+      .app{padding:12px 12px 90px}
+      .c2,.c3,.c4,.c6,.c8,.c9{grid-column:span 12}
+      .student-row{grid-template-columns:1fr 1fr 1fr}
+      .student-name{grid-column:1/-1}
+      .att-btn{min-width:0}
+      .summary-grid{grid-template-columns:1fr}
+      th,td{font-size:.79rem;padding:7px 5px}
+      .day{min-height:58px;padding:5px}
+      .hide-mobile{display:none}
+    }
+
+/* =========================================================
+   COLOURFUL MODERN THEME
+   Paste this at the END of your existing <style> section
+   ========================================================= */
+
+:root{
+  --bg:#f7f5ff;
+  --card:#ffffff;
+  --text:#1e1b4b;
+  --muted:#64748b;
+  --line:#e4e4f4;
+
+  --primary:#6d5dfc;
+  --primary-soft:#ede9fe;
+
+  --purple:#7c3aed;
+  --blue:#2563eb;
+  --cyan:#06b6d4;
+  --pink:#ec4899;
+  --orange:#f97316;
+  --yellow:#f59e0b;
+
+  --present:#16a34a;
+  --absent:#ef4444;
+  --paid:#0d9488;
+
+  --shadow:0 10px 30px rgba(76,29,149,.08);
+}
+
+
+/* ---------- PAGE BACKGROUND ---------- */
+
+body{
+  min-height:100vh;
+  background:
+    radial-gradient(circle at 5% 5%, rgba(196,181,253,.45), transparent 25%),
+    radial-gradient(circle at 95% 10%, rgba(125,211,252,.35), transparent 25%),
+    radial-gradient(circle at 10% 90%, rgba(253,186,116,.25), transparent 25%),
+    radial-gradient(circle at 90% 90%, rgba(244,114,182,.22), transparent 25%),
+    #f8f7ff;
+
+  color:var(--text);
+}
+
+
+/* ---------- MAIN APP ---------- */
+
+.app{
+  max-width:1120px;
+}
+
+
+/* ---------- TOP HEADER ---------- */
+
+.topbar{
+  background:linear-gradient(
+    120deg,
+    #4f46e5 0%,
+    #7c3aed 38%,
+    #db2777 72%,
+    #f97316 100%
+  );
+
+  color:#fff;
+  padding:20px 22px;
+  border-radius:22px;
+  margin-top:8px;
+  margin-bottom:18px;
+
+  box-shadow:
+    0 15px 40px rgba(79,70,229,.22);
+
+  position:relative;
+  overflow:hidden;
+}
+
+
+/* decorative glow */
+
+.topbar::before{
+  content:"";
+  position:absolute;
+  width:180px;
+  height:180px;
+  border-radius:50%;
+  background:rgba(255,255,255,.12);
+  top:-90px;
+  right:50px;
+}
+
+.topbar::after{
+  content:"";
+  position:absolute;
+  width:120px;
+  height:120px;
+  border-radius:50%;
+  background:rgba(255,255,255,.10);
+  bottom:-70px;
+  left:35%;
+}
+
+.brand,
+.top-actions{
+  position:relative;
+  z-index:2;
+}
+
+.brand h1{
+  color:#fff;
+  font-size:1.55rem;
+  font-weight:800;
+  letter-spacing:-.02em;
+}
+
+.brand .sub{
+  color:rgba(255,255,255,.85);
+  font-weight:500;
+  margin-top:5px;
+}
+
+
+/* ---------- CARDS ---------- */
+
+.card{
+  background:rgba(255,255,255,.94);
+  border:1px solid rgba(221,214,254,.8);
+  border-radius:20px;
+
+  padding:18px;
+  margin-bottom:16px;
+
+  box-shadow:
+    0 8px 30px rgba(30,41,59,.07);
+
+  transition:
+    transform .2s ease,
+    box-shadow .2s ease;
+}
+
+.card:hover{
+  box-shadow:
+    0 12px 38px rgba(79,70,229,.10);
+}
+
+
+/* colourful line for different sections */
+
+#attendanceView > .card:first-child{
+  border-top:4px solid #7c3aed;
+}
+
+#reportView > .card:first-child{
+  border-top:4px solid #06b6d4;
+}
+
+#calendarView > .card:first-child{
+  border-top:4px solid #f59e0b;
+}
+
+#editorView > .card:first-child{
+  border-top:4px solid #ec4899;
+}
+
+
+/* ---------- TITLES ---------- */
+
+h2{
+  color:#312e81;
+  font-weight:800;
+  letter-spacing:-.01em;
+}
+
+h3{
+  color:#4338ca;
+  font-weight:750;
+}
+
+
+/* ---------- LABELS ---------- */
+
+label{
+  color:#475569;
+  font-weight:650;
+}
+
+
+/* ---------- INPUTS ---------- */
+
+input,
+select{
+  background:#fff;
+  border:1.5px solid #ddd6fe;
+  border-radius:12px;
+  padding:10px 12px;
+
+  transition:
+    border-color .2s ease,
+    box-shadow .2s ease,
+    transform .15s ease;
+}
+
+input:hover,
+select:hover{
+  border-color:#a78bfa;
+}
+
+input:focus,
+select:focus{
+  outline:none;
+  border-color:#7c3aed;
+
+  box-shadow:
+    0 0 0 4px rgba(124,58,237,.12);
+}
+
+
+/* ---------- NORMAL BUTTONS ---------- */
+
+.btn{
+  border:1px solid #ddd6fe;
+  background:#fff;
+  color:#4338ca;
+
+  padding:9px 14px;
+  border-radius:11px;
+
+  font-weight:650;
+
+  transition:
+    transform .15s ease,
+    box-shadow .15s ease,
+    background .15s ease;
+}
+
+.btn:hover{
+  transform:translateY(-1px);
+  background:#f5f3ff;
+
+  box-shadow:
+    0 5px 14px rgba(79,70,229,.12);
+}
+
+
+/* ---------- PRIMARY BUTTON ---------- */
+
+.btn.primary{
+  color:white;
+  border:0;
+
+  background:linear-gradient(
+    135deg,
+    #4f46e5,
+    #7c3aed,
+    #9333ea
+  );
+
+  box-shadow:
+    0 5px 15px rgba(124,58,237,.25);
+}
+
+.btn.primary:hover{
+  background:linear-gradient(
+    135deg,
+    #4338ca,
+    #6d28d9,
+    #7e22ce
+  );
+}
+
+
+/* ---------- SUCCESS BUTTON ---------- */
+
+.btn.success{
+  border:0;
+  color:white;
+
+  background:linear-gradient(
+    135deg,
+    #22c55e,
+    #16a34a
+  );
+}
+
+
+/* ---------- PAID BUTTON ---------- */
+
+.btn.paid{
+  border:0;
+  color:white;
+
+  background:linear-gradient(
+    135deg,
+    #14b8a6,
+    #0f766e
+  );
+}
+
+
+/* ---------- DELETE / DANGER ---------- */
+
+.btn.danger{
+  color:#dc2626;
+  border-color:#fecaca;
+  background:#fff5f5;
+}
+
+.btn.danger:hover{
+  background:#fee2e2;
+}
+
+
+/* ---------- BADGES ---------- */
+
+.badge{
+  color:#6d28d9;
+
+  background:linear-gradient(
+    135deg,
+    #ede9fe,
+    #fae8ff
+  );
+
+  border:1px solid #ddd6fe;
+
+  font-weight:700;
+}
+
+
+/* ---------- STUDENT ROWS ---------- */
+
+.student-row{
+  border-bottom:1px solid #ede9fe;
+  border-radius:10px;
+
+  transition:
+    background .15s ease,
+    padding .15s ease;
+}
+
+.student-row:hover{
+  background:linear-gradient(
+    90deg,
+    #faf5ff,
+    #eff6ff
+  );
+
+  padding-left:8px;
+  padding-right:8px;
+}
+
+.student-name{
+  color:#312e81;
+  font-weight:750;
+}
+
+
+/* ---------- ATTENDANCE BUTTONS ---------- */
+
+.att-btn{
+  font-weight:700;
+  transition:
+    transform .15s ease,
+    box-shadow .15s ease;
+}
+
+.att-btn:hover{
+  transform:translateY(-1px);
+}
+
+
+/* Present */
+
+.att-btn.present{
+  color:#15803d;
+  border-color:#bbf7d0;
+  background:#f0fdf4;
+}
+
+.att-btn.present.selected{
+  color:white;
+  border:0;
+
+  background:linear-gradient(
+    135deg,
+    #22c55e,
+    #15803d
+  );
+
+  box-shadow:
+    0 5px 14px rgba(22,163,74,.24);
+}
+
+
+/* Absent */
+
+.att-btn.absent{
+  color:#dc2626;
+  border-color:#fecaca;
+  background:#fff5f5;
+}
+
+.att-btn.absent.selected{
+  color:white;
+  border:0;
+
+  background:linear-gradient(
+    135deg,
+    #f87171,
+    #dc2626
+  );
+
+  box-shadow:
+    0 5px 14px rgba(220,38,38,.22);
+}
+
+
+/* ---------- NOTICE ---------- */
+
+.notice{
+  background:linear-gradient(
+    135deg,
+    #fff7ed,
+    #fef3c7
+  );
+
+  border:1px solid #fed7aa;
+
+  color:#9a3412;
+  font-weight:550;
+}
+
+
+/* ---------- CLASS CARDS ---------- */
+
+.class-card{
+  background:linear-gradient(
+    135deg,
+    #faf5ff 0%,
+    #eff6ff 50%,
+    #ecfeff 100%
+  );
+
+  border:1px solid #ddd6fe;
+  border-radius:16px;
+
+  box-shadow:
+    0 5px 18px rgba(79,70,229,.06);
+}
+
+
+/* ---------- REPORT TABLE ---------- */
+
+table{
+  overflow:hidden;
+  border-radius:12px;
+}
+
+th{
+  color:#4338ca;
+  background:#f5f3ff;
+  font-weight:800;
+}
+
+tbody tr{
+  transition:background .15s ease;
+}
+
+tbody tr:hover{
+  background:#faf5ff;
+}
+
+td{
+  border-bottom:1px solid #ede9fe;
+}
+
+
+/* ---------- MONEY ---------- */
+
+.money{
+  color:#7c3aed;
+  font-weight:800;
+}
+
+
+/* ---------- PAYMENT STATUS ---------- */
+
+.status-paid{
+  color:#0f766e;
+  background:#ccfbf1;
+
+  padding:4px 8px;
+  border-radius:999px;
+}
+
+.status-unpaid{
+  color:#dc2626;
+  background:#fee2e2;
+
+  padding:4px 8px;
+  border-radius:999px;
+}
+
+
+/* ---------- REPORT SUMMARY BOXES ---------- */
+
+.summary{
+  border:none;
+  border-radius:16px;
+
+  box-shadow:
+    0 5px 18px rgba(30,41,59,.07);
+}
+
+.summary:nth-child(1){
+  background:linear-gradient(
+    135deg,
+    #ede9fe,
+    #ddd6fe
+  );
+}
+
+.summary:nth-child(2){
+  background:linear-gradient(
+    135deg,
+    #ccfbf1,
+    #d1fae5
+  );
+}
+
+.summary:nth-child(3){
+  background:linear-gradient(
+    135deg,
+    #ffedd5,
+    #fef3c7
+  );
+}
+
+.summary .k{
+  color:#475569;
+  font-weight:700;
+}
+
+.summary .v{
+  color:#312e81;
+  font-size:1.25rem;
+  font-weight:850;
+}
+
+
+/* ---------- CALENDAR ---------- */
+
+.day{
+  border:1px solid #e0e7ff;
+  border-radius:12px;
+
+  transition:
+    transform .15s ease,
+    box-shadow .15s ease;
+}
+
+.day:hover{
+  transform:translateY(-2px);
+
+  box-shadow:
+    0 5px 14px rgba(79,70,229,.10);
+}
+
+.day.p{
+  background:linear-gradient(
+    135deg,
+    #dcfce7,
+    #bbf7d0
+  );
+
+  border-color:#86efac;
+}
+
+.day.a{
+  background:linear-gradient(
+    135deg,
+    #fee2e2,
+    #fecaca
+  );
+
+  border-color:#fca5a5;
+}
+
+.day.scheduled:not(.p):not(.a){
+  background:linear-gradient(
+    135deg,
+    #e0f2fe,
+    #e0e7ff
+  );
+
+  border-color:#bae6fd;
+}
+
+
+/* ---------- DAY SELECTOR ---------- */
+
+.daycheck{
+  border:1px solid #ddd6fe;
+  background:#faf5ff;
+
+  transition:
+    transform .15s ease,
+    background .15s ease;
+}
+
+.daycheck:hover{
+  transform:translateY(-1px);
+  background:#ede9fe;
+}
+
+
+/* ---------- PILLS ---------- */
+
+.pill{
+  background:linear-gradient(
+    135deg,
+    #ede9fe,
+    #dbeafe
+  );
+
+  color:#4338ca;
+
+  border:1px solid #ddd6fe;
+
+  font-weight:700;
+}
+
+
+/* ---------- BOTTOM NAVIGATION ---------- */
+
+.bottom-nav{
+  background:rgba(255,255,255,.94);
+
+  backdrop-filter:
+    blur(18px);
+
+  border-top:1px solid #ddd6fe;
+
+  box-shadow:
+    0 -5px 25px rgba(79,70,229,.08);
+}
+
+.navbtn{
+  color:#64748b;
+  font-weight:650;
+
+  transition:
+    background .2s ease,
+    color .2s ease;
+}
+
+.navbtn:hover{
+  background:#f5f3ff;
+  color:#7c3aed;
+}
+
+.navbtn.active{
+  color:white;
+
+  background:linear-gradient(
+    135deg,
+    #4f46e5,
+    #7c3aed,
+    #ec4899
+  );
+
+  font-weight:800;
+}
+
+
+/* round first and last bottom buttons */
+
+.navbtn:first-child{
+  border-radius:14px 0 0 14px;
+}
+
+.navbtn:last-child{
+  border-radius:0 14px 14px 0;
+}
+
+
+/* ---------- MODAL ---------- */
+
+.modal{
+  background:rgba(30,27,75,.55);
+  backdrop-filter:blur(5px);
+}
+
+.modal-card{
+  border-radius:22px;
+
+  border:1px solid #ddd6fe;
+
+  background:
+    linear-gradient(
+      145deg,
+      #ffffff,
+      #faf5ff
+    );
+
+  box-shadow:
+    0 25px 70px rgba(49,46,129,.25);
+}
+
+
+/* ---------- EMPTY MESSAGE ---------- */
+
+.empty{
+  color:#7c3aed;
+  background:#faf5ff;
+
+  border:1px dashed #c4b5fd;
+  border-radius:14px;
+
+  margin-top:8px;
+}
+
+
+/* ---------- SCROLLBAR ---------- */
+
+::-webkit-scrollbar{
+  width:8px;
+  height:8px;
+}
+
+::-webkit-scrollbar-track{
+  background:#f5f3ff;
+}
+
+::-webkit-scrollbar-thumb{
+  background:linear-gradient(
+    #a78bfa,
+    #7c3aed
+  );
+
+  border-radius:10px;
+}
+
+
+/* ---------- MOBILE ---------- */
+
+@media(max-width:760px){
+
+  .topbar{
+    border-radius:18px;
+    padding:17px;
+    margin-top:2px;
+  }
+
+  .brand h1{
+    font-size:1.35rem;
+  }
+
+  .card{
+    border-radius:17px;
+    padding:14px;
+  }
+
+  .bottom-nav .inner{
+    padding:6px;
+    gap:4px;
+  }
+
+  .navbtn{
+    border-radius:10px !important;
+    padding:11px 4px;
+  }
+
+  .summary{
+    padding:14px;
+  }
+}
+
+
+/* ---------- INSTITUTE / INDIVIDUAL WORKSPACE ---------- */
+
+.workspace-switch{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+  margin:0 0 16px;
+}
+
+.workspace-btn{
+  width:100%;
+  border:1px solid rgba(221,214,254,.95);
+  background:rgba(255,255,255,.9);
+  border-radius:18px;
+  padding:14px 16px;
+  display:flex;
+  gap:12px;
+  align-items:center;
+  text-align:left;
+  color:var(--text);
+  box-shadow:0 7px 22px rgba(30,41,59,.05);
+  transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+
+.workspace-btn:hover{
+  transform:translateY(-1px);
+  box-shadow:0 10px 28px rgba(79,70,229,.10);
+}
+
+.workspace-btn.active{
+  border-color:transparent;
+  color:#fff;
+  background:linear-gradient(120deg,#4f46e5,#7c3aed 55%,#db2777);
+  box-shadow:0 12px 30px rgba(109,93,252,.24);
+}
+
+.workspace-btn small{
+  display:block;
+  margin-top:3px;
+  color:var(--muted);
+  font-size:.76rem;
+  font-weight:500;
+}
+
+.workspace-btn.active small{color:rgba(255,255,255,.82)}
+
+.workspace-icon{
+  width:42px;
+  height:42px;
+  flex:0 0 42px;
+  display:grid;
+  place-items:center;
+  border-radius:13px;
+  background:var(--primary-soft);
+  font-size:1.25rem;
+}
+
+.workspace-btn.active .workspace-icon{background:rgba(255,255,255,.16)}
+
+.individual-hero{
+  position:relative;
+  overflow:hidden;
+  border-top:4px solid #db2777;
+  background:
+    radial-gradient(circle at 92% 15%,rgba(244,114,182,.18),transparent 28%),
+    radial-gradient(circle at 8% 90%,rgba(96,165,250,.14),transparent 32%),
+    rgba(255,255,255,.95);
+}
+
+.section-eyebrow{
+  color:var(--purple);
+  font-size:.72rem;
+  font-weight:800;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  margin-bottom:5px;
+}
+
+textarea{
+  width:100%;
+  padding:9px 10px;
+  border:1px solid var(--line);
+  border-radius:10px;
+  background:#fff;
+  color:var(--text);
+  font:inherit;
+  resize:vertical;
+  min-height:42px;
+}
+
+.individual-summary-grid,
+.income-grid{
+  grid-template-columns:repeat(4,1fr);
+}
+
+.summary .detail{
+  margin-top:4px;
+  color:var(--muted);
+  font-size:.73rem;
+  line-height:1.35;
+}
+
+.summary.institute-total{border-top:3px solid #6d5dfc}
+.summary.individual-total{border-top:3px solid #db2777}
+.summary.combined-total{border-top:3px solid #0d9488}
+.summary.outstanding-total{border-top:3px solid #f59e0b}
+
+.session-note{
+  margin-top:4px;
+  max-width:360px;
+  white-space:normal;
+}
+
+.session-status{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  padding:4px 8px;
+  border-radius:999px;
+  font-size:.72rem;
+  font-weight:750;
+}
+
+.session-status.paid{background:#ccfbf1;color:#0f766e}
+.session-status.unpaid{background:#fee2e2;color:#b91c1c}
+
+.duration-pill{
+  display:inline-block;
+  padding:3px 7px;
+  border-radius:999px;
+  background:#f3f4f6;
+  color:var(--muted);
+  font-size:.7rem;
+  margin-top:4px;
+}
+
+.income-alltime{
+  margin-top:12px;
+  border:1px dashed #c4b5fd;
+  border-radius:13px;
+  padding:12px;
+  background:linear-gradient(120deg,rgba(237,233,254,.65),rgba(255,255,255,.8));
+}
+
+.income-alltime strong{color:var(--purple)}
+
+.form-message{
+  min-height:20px;
+  margin-top:8px;
+  color:var(--paid);
+  font-size:.8rem;
+  font-weight:650;
+}
+
+#individualView > .card:nth-child(2){border-top:4px solid #7c3aed}
+#individualView > .card:nth-child(3){border-top:4px solid #06b6d4}
+
+@media(max-width:760px){
+  .workspace-switch{grid-template-columns:1fr}
+  .individual-summary-grid,
+  .income-grid{grid-template-columns:1fr 1fr}
+  .workspace-btn{padding:12px 13px}
+
+  #individualSessionList table,
+  #individualSessionList tbody,
+  #individualSessionList tr,
+  #individualSessionList td{
+    display:block;
+    width:100%;
+  }
+
+  #individualSessionList thead{display:none}
+
+  #individualSessionList tr{
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:10px 12px;
+    margin-bottom:10px;
+    background:#fff;
+    box-shadow:0 5px 18px rgba(30,41,59,.05);
+  }
+
+  #individualSessionList td{
+    display:grid;
+    grid-template-columns:78px minmax(0,1fr);
+    gap:8px;
+    align-items:start;
+    padding:7px 0;
+    border-bottom:1px dashed var(--line);
+  }
+
+  #individualSessionList td:last-child{border-bottom:0;padding-bottom:0}
+
+  #individualSessionList td::before{
+    content:attr(data-label);
+    color:var(--muted);
+    font-size:.7rem;
+    font-weight:800;
+    letter-spacing:.04em;
+    text-transform:uppercase;
+  }
+
+  #individualSessionList td .row-actions{justify-content:flex-start}
+
+}
+
+@media(max-width:480px){
+  .individual-summary-grid,
+  .income-grid{grid-template-columns:1fr}
+}
+
+
+/* ---------- TUTE TRACKING ---------- */
+
+.student-row.attendance-row{grid-template-columns:minmax(160px,1fr) auto auto auto}
+
+.att-btn.tute-btn,
+.tute-btn{
+  color:#6d28d9;
+  border-color:#c4b5fd;
+  background:#faf5ff;
+  font-weight:750;
+  white-space:nowrap;
+}
+
+.att-btn.tute-btn{min-width:86px}
+
+.tute-btn:hover{
+  background:#ede9fe;
+  border-color:#a78bfa;
+}
+
+.tute-btn.selected{
+  color:#fff;
+  border-color:transparent;
+  background:linear-gradient(135deg,#8b5cf6,#6d28d9);
+  box-shadow:0 5px 14px rgba(109,40,217,.22);
+}
+
+.tute-note-box{
+  margin-top:12px;
+  padding:11px 12px;
+  border:1px dashed #c4b5fd;
+  border-radius:13px;
+  background:linear-gradient(120deg,#faf5ff,#eff6ff);
+}
+
+.tute-note-box label{
+  color:#6d28d9;
+  font-weight:800;
+}
+
+.tute-note-inline{
+  margin-top:5px;
+  color:#6d28d9;
+  font-weight:650;
+}
+
+/* ---------- INDIVIDUAL MONTHLY CALENDAR ---------- */
+
+#individualView > .card:nth-child(4){border-top:4px solid #f59e0b}
+
+.individual-calendar .day{
+  min-height:112px;
+  overflow:hidden;
+}
+
+.individual-calendar .day.has-session{
+  background:linear-gradient(135deg,#f5f3ff,#eff6ff);
+  border-color:#c4b5fd;
+}
+
+.individual-calendar .session-chip{
+  display:block;
+  margin-top:5px;
+  padding:5px 6px;
+  border-radius:8px;
+  background:#fff;
+  border:1px solid #ddd6fe;
+  font-size:.66rem;
+  line-height:1.25;
+  overflow:hidden;
+}
+
+.individual-calendar .session-chip strong,
+.individual-calendar .session-chip span{
+  display:block;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+.individual-calendar .session-chip.paid{border-left:3px solid #0d9488}
+.individual-calendar .session-chip.unpaid{border-left:3px solid #ef4444}
+.individual-calendar .session-chip .tute-calendar-note{color:#6d28d9;font-weight:700}
+
+@media(max-width:760px){
+  .individual-calendar .day{min-height:86px;padding:4px}
+  .individual-calendar .session-chip{padding:4px;font-size:.59rem}
+  .student-row.attendance-row{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .att-btn.tute-btn{min-width:0}
+  .student-row > .student-info{grid-column:1/-1}
+}
+
+/* ---------- APP FOOTER ---------- */
+
+.app-footer{
+  text-align:center;
+  padding:18px 12px 8px;
+  color:#4338ca;
+  font-size:.84rem;
+  font-weight:700;
+  letter-spacing:.01em;
+}
+
+.app-footer strong{
+  display:inline-block;
+  padding:9px 16px;
+  border:1px solid #ddd6fe;
+  border-radius:999px;
+  background:rgba(255,255,255,.75);
+  box-shadow:0 5px 18px rgba(79,70,229,.07);
+}
+
+.app-footer strong:hover{
+  background:#faf5ff;
+}
+
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand">
+      <h1>Class Attendance & Income</h1>
+      <div class="sub">Institute attendance · individual classes · income</div>
+    </div>
+    <div class="top-actions">
+      <button id="installBtn" class="btn primary hidden">Install App</button>
+      <button id="lockBtn" class="btn hidden">Lock Editor</button>
+    </div>
+  </div>
+
+  <div class="workspace-switch" role="tablist" aria-label="Class workspace">
+    <button class="workspace-btn active" type="button" data-workspace="institute" role="tab" aria-selected="true">
+      <span class="workspace-icon" aria-hidden="true">🏫</span>
+      <span><strong>Institute</strong><small>Use the existing attendance, monthly fees, calendar and editor tools</small></span>
+    </button>
+    <button class="workspace-btn" type="button" data-workspace="individual" role="tab" aria-selected="false">
+      <span class="workspace-icon" aria-hidden="true">👤</span>
+      <span><strong>Individual Class</strong><small>Record one-to-one sessions, flexible fees and payments</small></span>
+    </button>
+  </div>
+
+  <div id="instituteWorkspace">
+
+  <section id="attendanceView">
+    <div class="card">
+      <div class="grid">
+        <div class="c4">
+          <label>Class</label>
+          <select id="attClass"></select>
+        </div>
+        <div class="c4">
+          <label>Date</label>
+          <input id="attDate" type="date">
+        </div>
+        <div class="c4">
+          <label>Search student</label>
+          <input id="attSearch" placeholder="Type student name">
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div id="attHeader"></div>
+      <div id="studentAttendance"></div>
+    </div>
+  </section>
+
+  <section id="reportView" class="hidden">
+    <div class="card">
+      <div class="grid">
+        <div class="c4">
+          <label>Class</label>
+          <select id="reportClass"></select>
+        </div>
+        <div class="c4">
+          <label>Month</label>
+          <input id="reportMonth" type="month">
+        </div>
+        <div class="c4">
+          <label>Search student</label>
+          <input id="reportSearch" placeholder="Type student name">
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="row-between">
+        <h2>Monthly Fee & Attendance Summary</h2>
+        <div class="row-actions">
+          <button id="excelBtn" class="btn">Export Excel</button>
+          <button id="pdfBtn" class="btn">Export PDF</button>
+        </div>
+      </div>
+      <div class="notice">Fee rule: 1–2 days present = half payment; 3+ days present = full payment; 0 days = Rs. 0.</div>
+      <div id="reportTable"></div>
+    </div>
+  </section>
+
+  <section id="calendarView" class="hidden">
+    <div class="card">
+      <div class="grid">
+        <div class="c4">
+          <label>Class</label>
+          <select id="calClass"></select>
+        </div>
+        <div class="c4">
+          <label>Student</label>
+          <select id="calStudent"></select>
+        </div>
+        <div class="c4">
+          <label>Month</label>
+          <input id="calMonth" type="month">
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div id="calendarSummary"></div>
+      <div class="weekdays">
+        <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+      </div>
+      <div id="calendarGrid" class="calendar"></div>
+    </div>
+  </section>
+
+  <section id="editorView" class="hidden">
+    <div class="card">
+      <div class="row-between">
+        <h2>Editor Mode</h2>
+        <div class="row-actions">
+          <button id="changePasswordBtn" class="btn">Change Password</button>
+        </div>
+      </div>
+      <div class="small">Editor protection is stored on this device. For strong multi-user security, use a real login/backend after publishing.</div>
+    </div>
+
+    <div class="card">
+      <h2>Add Class</h2>
+      <div class="grid">
+        <div class="c6">
+          <label>Class name</label>
+          <input id="newClassName" placeholder="e.g. Grade 10 Science">
+        </div>
+        <div class="c3">
+          <label>Class type</label>
+          <select id="newClassType">
+            <option value="normal">Normal Class</option>
+            <option value="paper">Paper Class</option>
+          </select>
+        </div>
+        <div class="c3" style="display:flex;align-items:end">
+          <button id="addClassBtn" class="btn primary" style="width:100%">Add Class</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row-between">
+        <h2>Classes & Students</h2>
+        <div style="min-width:240px">
+          <input id="editorSearch" placeholder="Search students in editor">
+        </div>
+      </div>
+      <div id="classEditor"></div>
+    </div>
+
+    <div class="card">
+      <h2>Fee Settings</h2>
+      <div class="grid">
+        <div class="c4">
+          <label>Normal class full fee (Rs.)</label>
+          <input id="normalFee" type="number" min="0">
+        </div>
+        <div class="c4">
+          <label>Paper class full fee (Rs.)</label>
+          <input id="paperFee" type="number" min="0">
+        </div>
+        <div class="c4" style="display:flex;align-items:end">
+          <button id="saveFeesBtn" class="btn" style="width:100%">Save Fees</button>
+        </div>
+      </div>
+    </div>
+
+
+
+    <div class="card">
+      <div class="row-between">
+        <div>
+          <h2>Income Overview</h2>
+          <div class="small">Institute and individual income are calculated separately from records marked Paid.</div>
+        </div>
+        <div class="row-actions">
+          <button id="incomeCurrentMonthBtn" class="btn" type="button">Current Month</button>
+          <button id="incomeAllTimeBtn" class="btn" type="button">All Time</button>
+        </div>
+      </div>
+      <div class="grid" style="margin-top:12px">
+        <div class="c4">
+          <label>Income month (leave empty for all time)</label>
+          <input id="incomeMonth" type="month">
+        </div>
+      </div>
+      <div id="incomeOverview"></div>
+    </div>
+
+    <div class="card">
+      <h2>Backup</h2>
+      <div class="row-actions">
+        <button id="exportBtn" class="btn">Export JSON Backup</button>
+        <label class="btn" for="importFile">Import Backup</label>
+        <input id="importFile" type="file" accept=".json" class="hidden">
+        <button id="resetBtn" class="btn danger">Reset All Data</button>
+      </div>
+      <div class="small" style="margin-top:8px">Until a cloud backend is connected, data is stored in this browser/device.</div>
+    </div>
+  </section>
+
+  </div>
+
+  <section id="individualView" class="hidden">
+    <div class="card individual-hero">
+      <div class="row-between">
+        <div>
+          <div class="section-eyebrow">One-to-one lesson register</div>
+          <h2>Individual Class</h2>
+          <div class="small">The default session is 2 hours at Rs. 2,000. Time and fee remain fully editable for each class.</div>
+        </div>
+        <span class="badge">Flexible fee</span>
+      </div>
+      <div id="individualQuickSummary" class="summary-grid individual-summary-grid"></div>
+    </div>
+
+    <div id="individualFormCard" class="card">
+      <div class="row-between">
+        <h2 id="individualFormTitle">Add Individual Class</h2>
+        <span class="pill">Default: 2 hours · Rs. 2,000</span>
+      </div>
+      <form id="individualForm">
+        <input id="individualRecordId" type="hidden">
+        <div class="grid">
+          <div class="c4">
+            <label>Student / client name</label>
+            <input id="individualName" list="individualNameSuggestions" placeholder="Enter name" autocomplete="off" required>
+            <datalist id="individualNameSuggestions"></datalist>
+          </div>
+          <div class="c2">
+            <label>Date</label>
+            <input id="individualDate" type="date" required>
+          </div>
+          <div class="c2">
+            <label>Start time</label>
+            <input id="individualStart" type="time" required>
+          </div>
+          <div class="c2">
+            <label>End time</label>
+            <input id="individualEnd" type="time" required>
+          </div>
+          <div class="c2">
+            <label>Fee (Rs.)</label>
+            <input id="individualFee" type="number" min="0" step="50" value="2000" required>
+          </div>
+          <div class="c3">
+            <label>Payment status</label>
+            <select id="individualStatus">
+              <option value="paid">Paid</option>
+              <option value="unpaid">Unpaid</option>
+            </select>
+          </div>
+          <div class="c3">
+            <label>Tute status</label>
+            <select id="individualTuteGiven">
+              <option value="no">Not given</option>
+              <option value="yes">Given</option>
+            </select>
+          </div>
+          <div class="c6">
+            <label>Tute name / topic (optional)</label>
+            <input id="individualTuteName" placeholder="e.g. Unit 04 revision tute">
+          </div>
+          <div class="c9">
+            <label>Note (optional)</label>
+            <textarea id="individualNotes" rows="1" placeholder="Topic, location or reminder"></textarea>
+          </div>
+          <div class="c3" style="display:flex;align-items:end;gap:8px">
+            <button id="saveIndividualBtn" class="btn primary" type="submit" style="flex:1">Add Class</button>
+            <button id="cancelIndividualEditBtn" class="btn hidden" type="button">Cancel</button>
+          </div>
+        </div>
+        <div id="individualFormMessage" class="form-message" aria-live="polite"></div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="row-between">
+        <div>
+          <h2>Individual Class Register</h2>
+          <div class="small">Filter records, update payment status, edit entries or export them to Excel.</div>
+        </div>
+        <div class="row-actions">
+          <button id="individualAllTimeBtn" class="btn" type="button">Show All Time</button>
+          <button id="individualExcelBtn" class="btn" type="button">Export Excel</button>
+        </div>
+      </div>
+      <div class="grid" style="margin-top:12px">
+        <div class="c3">
+          <label>Month</label>
+          <input id="individualMonth" type="month">
+        </div>
+        <div class="c6">
+          <label>Search name or note</label>
+          <input id="individualSearch" placeholder="Type a name or note">
+        </div>
+        <div class="c3">
+          <label>Payment</label>
+          <select id="individualStatusFilter">
+            <option value="all">All payments</option>
+            <option value="paid">Paid only</option>
+            <option value="unpaid">Unpaid only</option>
+          </select>
+        </div>
+      </div>
+      <div id="individualSessionList" style="margin-top:12px"></div>
+    </div>
+
+    <div class="card">
+      <div class="row-between">
+        <div>
+          <h2>Individual Monthly Calendar</h2>
+          <div class="small">View recorded individual classes by month and student.</div>
+        </div>
+        <span class="badge">Session calendar</span>
+      </div>
+      <div class="grid" style="margin-top:12px">
+        <div class="c6">
+          <label>Student</label>
+          <select id="individualCalStudent"></select>
+        </div>
+        <div class="c6">
+          <label>Month</label>
+          <input id="individualCalMonth" type="month">
+        </div>
+      </div>
+      <div id="individualCalendarSummary" style="margin-top:12px"></div>
+      <div class="weekdays">
+        <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+      </div>
+      <div id="individualCalendarGrid" class="calendar individual-calendar"></div>
+    </div>
+  </section>
+
+<footer class="app-footer">
+    <strong>Crafted with&nbsp;♥&nbsp;by Darrene Barthelot</strong>
+  </footer>
+</div>
+
+<nav class="bottom-nav">
+  <div class="inner">
+    <button class="navbtn active" data-view="attendance">Attendance</button>
+    <button class="navbtn" data-view="report">Monthly</button>
+    <button class="navbtn" data-view="calendar">Calendar</button>
+    <button class="navbtn" data-view="editor">Editor</button>
+  </div>
+</nav>
+
+<div id="passwordModal" class="modal hidden">
+  <div class="modal-card">
+    <h2 id="modalTitle">Editor Password</h2>
+    <div id="modalText" class="small" style="margin-bottom:12px"></div>
+    <div id="passwordFields"></div>
+    <div id="passwordError" class="small" style="color:#b91c1c;margin-top:8px"></div>
+    <div class="modal-actions">
+      <button id="modalCancel" class="btn">Cancel</button>
+      <button id="modalConfirm" class="btn primary">Continue</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'attendance_app_v2';
+const OLD_KEY = 'attendance_app_v1';
+
+const defaultState = {
+  fees:{normal:1800,paper:2000},
+  classes:[],
+  attendance:{},
+  tutes:{},
+  tuteNotes:{},
+  payments:{},
+  individualSessions:[],
+  settings:{editorPasswordHash:''}
+};
+
+let state = loadState();
+let editorUnlocked = false;
+let pendingInstallPrompt = null;
+let modalMode = null;
+let activeWorkspace = 'institute';
+let activeInstituteView = 'attendance';
+let editingIndividualId = null;
+
+function clone(o){return JSON.parse(JSON.stringify(o))}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]))}
+function money(n){return 'Rs. '+Number(n||0).toLocaleString('en-LK')}
+function todayISO(){const d=new Date();const off=d.getTimezoneOffset();return new Date(d.getTime()-off*60000).toISOString().slice(0,10)}
+function currentMonth(){return todayISO().slice(0,7)}
+function getClass(id){return state.classes.find(c=>c.id===id)}
+function classFee(cls){return state.fees[cls.type]||0}
+function attendanceKey(classId,date){return `${classId}__${date}`}
+function getAttendance(classId,date){return state.attendance[attendanceKey(classId,date)]||{}}
+function getTutes(classId,date){return state.tutes[attendanceKey(classId,date)]||{}}
+function getTuteNote(classId,date){return state.tuteNotes[attendanceKey(classId,date)]||''}
+function paymentKey(classId,month,studentId){return `${classId}__${month}__${studentId}`}
+function getPayment(classId,month,studentId){return state.payments[paymentKey(classId,month,studentId)]||{status:'unpaid'}}
+function scheduleText(cls){
+  const s=cls.schedule||{};
+  const days=(s.days||[]).join(', ');
+  const time=(s.start&&s.end)?`${s.start}–${s.end}`:(s.start||s.end||'');
+  if(!days&&!time)return 'No schedule set';
+  return [days,time].filter(Boolean).join(' · ');
+}
+
+
+function addHoursToTime(time,hours=2){
+  if(!time)return '';
+  const [h,m]=time.split(':').map(Number);
+  if(!Number.isFinite(h)||!Number.isFinite(m))return '';
+  const total=(h*60+m+hours*60)%(24*60);
+  return `${String(Math.floor(total/60)).padStart(2,'0')}:${String(total%60).padStart(2,'0')}`;
+}
+
+function formatTime(time){
+  if(!time)return '—';
+  const [h,m]=time.split(':').map(Number);
+  if(!Number.isFinite(h)||!Number.isFinite(m))return time;
+  const suffix=h>=12?'PM':'AM';
+  const hour=h%12||12;
+  return `${hour}:${String(m).padStart(2,'0')} ${suffix}`;
+}
+
+function formatDate(date){
+  if(!date)return '—';
+  const [y,m,d]=date.split('-').map(Number);
+  if(!y||!m||!d)return date;
+  return new Intl.DateTimeFormat('en-LK',{day:'2-digit',month:'short',year:'numeric'}).format(new Date(y,m-1,d));
+}
+
+function monthLabel(month){
+  if(!month)return 'All time';
+  const [y,m]=month.split('-').map(Number);
+  if(!y||!m)return month;
+  return new Intl.DateTimeFormat('en-LK',{month:'long',year:'numeric'}).format(new Date(y,m-1,1));
+}
+
+function durationText(start,end){
+  if(!start||!end)return '';
+  const [sh,sm]=start.split(':').map(Number),[eh,em]=end.split(':').map(Number);
+  if(![sh,sm,eh,em].every(Number.isFinite))return '';
+  let mins=(eh*60+em)-(sh*60+sm);
+  if(mins<0)mins+=24*60;
+  const h=Math.floor(mins/60),m=mins%60;
+  return [h?`${h} hr${h===1?'':'s'}`:'',m?`${m} min`:''].filter(Boolean).join(' ')||'0 min';
+}
+
+function migrate(parsed){
+  const individualSource=Array.isArray(parsed.individualSessions)
+    ?parsed.individualSessions
+    :(Array.isArray(parsed.individualClasses)?parsed.individualClasses:[]);
+  const out={
+    fees:parsed.fees||clone(defaultState.fees),
+    classes:Array.isArray(parsed.classes)?parsed.classes:[],
+    attendance:parsed.attendance||{},
+    tutes:parsed.tutes||{},
+    tuteNotes:parsed.tuteNotes||{},
+    payments:parsed.payments||{},
+    individualSessions:individualSource.map(item=>{
+      const fee=Number(item.fee);
+      const startTime=item.startTime||item.time||'';
+      return {
+        id:item.id||uid(),
+        name:String(item.name||''),
+        date:item.date||todayISO(),
+        startTime,
+        endTime:item.endTime||addHoursToTime(startTime,2),
+        fee:Number.isFinite(fee)?fee:2000,
+        status:item.status==='unpaid'?'unpaid':'paid',
+        tuteGiven:item.tuteGiven===true||item.tuteGiven==='true'||item.tuteGiven==='yes'||item.tuteGiven==='given',
+        tuteName:String(item.tuteName||item.tute||''),
+        notes:String(item.notes||''),
+        createdAt:item.createdAt||new Date().toISOString(),
+        updatedAt:item.updatedAt||item.createdAt||new Date().toISOString()
+      };
+    }),
+    settings:parsed.settings||{editorPasswordHash:''}
+  };
+  out.classes.forEach(c=>{
+    if(!Array.isArray(c.students))c.students=[];
+    if(!c.schedule)c.schedule={days:[],start:'',end:''};
+  });
+  if(!out.settings.editorPasswordHash)out.settings.editorPasswordHash='';
+  return out;
+}
+
+function loadState(){
+  try{
+    const raw=localStorage.getItem(STORAGE_KEY)||localStorage.getItem(OLD_KEY);
+    if(!raw)return clone(defaultState);
+    return migrate(JSON.parse(raw));
+  }catch{return clone(defaultState)}
+}
+function saveState(){localStorage.setItem(STORAGE_KEY,JSON.stringify(state))}
+
+function setAttendance(classId,date,studentId,value){
+  const key=attendanceKey(classId,date);
+  if(!state.attendance[key])state.attendance[key]={};
+  state.attendance[key][studentId]=value;
+  saveState();
+}
+
+function setTute(classId,date,studentId,given){
+  const key=attendanceKey(classId,date);
+  if(!state.tutes[key])state.tutes[key]={};
+  if(given)state.tutes[key][studentId]=true;
+  else delete state.tutes[key][studentId];
+  if(!Object.keys(state.tutes[key]).length)delete state.tutes[key];
+  saveState();
+}
+
+function setTuteNote(classId,date,note){
+  const key=attendanceKey(classId,date);
+  if(String(note).trim())state.tuteNotes[key]=String(note);
+  else delete state.tuteNotes[key];
+  saveState();
+}
+
+function getMonthlyCounts(classId,studentId,month){
+  let p=0,a=0;
+  Object.entries(state.attendance).forEach(([key,records])=>{
+    const prefix=classId+'__';
+    if(!key.startsWith(prefix))return;
+    const date=key.slice(prefix.length);
+    if(!date.startsWith(month))return;
+    if(records[studentId]==='P')p++;
+    if(records[studentId]==='A')a++;
+  });
+  const total=p+a;
+  return {p,a,total,pct:total?Math.round((p/total)*100):0};
+}
+
+function getAllTimeCounts(classId,studentId){
+  let p=0,a=0;
+  Object.entries(state.attendance).forEach(([key,records])=>{
+    if(!key.startsWith(classId+'__'))return;
+    if(records[studentId]==='P')p++;
+    if(records[studentId]==='A')a++;
+  });
+  const total=p+a;
+  return {p,a,total,pct:total?Math.round((p/total)*100):0};
+}
+
+function dueAmount(fullFee,days){
+  if(days<=0)return 0;
+  if(days<=2)return fullFee/2;
+  return fullFee;
+}
+
+function refreshClassSelects(){
+  const options=state.classes.map(c=>`<option value="${c.id}">${escapeHtml(c.name)} — ${c.type==='paper'?'Paper':'Normal'}</option>`).join('');
+  const empty='<option value="">No classes added</option>';
+  ['attClass','reportClass','calClass'].forEach(id=>{
+    const el=document.getElementById(id);
+    const old=el.value;
+    el.innerHTML=options||empty;
+    if(state.classes.some(c=>c.id===old))el.value=old;
+  });
+  refreshCalendarStudents();
+}
+
+function refreshCalendarStudents(){
+  const classId=document.getElementById('calClass').value;
+  const cls=getClass(classId);
+  const sel=document.getElementById('calStudent');
+  const old=sel.value;
+  if(!cls||!cls.students.length){
+    sel.innerHTML='<option value="">No students</option>';return;
+  }
+  sel.innerHTML=cls.students.map(s=>`<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('');
+  if(cls.students.some(s=>s.id===old))sel.value=old;
+}
+
+function renderAttendance(){
+  const classId=document.getElementById('attClass').value;
+  const date=document.getElementById('attDate').value;
+  const q=document.getElementById('attSearch').value.trim().toLowerCase();
+  const cls=getClass(classId);
+  const box=document.getElementById('studentAttendance');
+  const header=document.getElementById('attHeader');
+  if(!cls){header.innerHTML='';box.innerHTML='<div class="empty">Add a class in Editor Mode first.</div>';return}
+  header.innerHTML=`<div class="row-between"><div><h2>${escapeHtml(cls.name)} <span class="badge">${cls.type==='paper'?'Paper Class':'Normal Class'}</span></h2><div class="small">${escapeHtml(scheduleText(cls))}</div></div><div class="small">${cls.students.length} student${cls.students.length===1?'':'s'}</div></div>`;
+  if(!date){box.innerHTML='<div class="empty">Select a date.</div>';return}
+  const students=cls.students.filter(s=>s.name.toLowerCase().includes(q));
+  const att=getAttendance(classId,date);
+  const tutes=getTutes(classId,date);
+  const tuteNote=getTuteNote(classId,date);
+  const studentHtml=students.length?students.map(s=>{
+    const all=getAllTimeCounts(classId,s.id);
+    const tuteGiven=tutes[s.id]===true;
+    return `<div class="student-row attendance-row">
+      <div class="student-info"><div class="student-name">${escapeHtml(s.name)}</div><div class="small">Attendance ${all.pct}% &middot; ${all.p} present / ${all.a} absent</div></div>
+      <button class="att-btn present attendance-choice ${att[s.id]==='P'?'selected':''}" data-student="${s.id}" data-val="P">Present</button>
+      <button class="att-btn absent attendance-choice ${att[s.id]==='A'?'selected':''}" data-student="${s.id}" data-val="A">Absent</button>
+      <button class="att-btn tute-btn group-tute ${tuteGiven?'selected':''}" type="button" data-student="${s.id}" aria-pressed="${tuteGiven?'true':'false'}">${tuteGiven?'Tute Given':'Tute'}</button>
+    </div>`;
+  }).join(''):'<div class="empty">No matching students.</div>';
+  box.innerHTML=studentHtml+`<div class="tute-note-box">
+    <label for="groupTuteNote">Tute name / short note for this class date</label>
+    <input id="groupTuteNote" value="${escapeHtml(tuteNote)}" placeholder="e.g. Chapter 05 structured questions">
+    <div class="small" style="margin-top:5px">Saved automatically for ${escapeHtml(date)}.</div>
+  </div>`;
+  box.querySelectorAll('.attendance-choice').forEach(btn=>btn.addEventListener('click',()=>{
+    setAttendance(classId,date,btn.dataset.student,btn.dataset.val);renderAttendance();
+  }));
+  box.querySelectorAll('.group-tute').forEach(btn=>btn.addEventListener('click',()=>{
+    const currentlyGiven=getTutes(classId,date)[btn.dataset.student]===true;
+    setTute(classId,date,btn.dataset.student,!currentlyGiven);renderAttendance();
+  }));
+  document.getElementById('groupTuteNote')?.addEventListener('input',event=>setTuteNote(classId,date,event.target.value));
+}
+
+function dayCheckboxes(selected=[]){
+  const days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  return days.map(d=>`<label class="daycheck"><input type="checkbox" value="${d}" ${selected.includes(d)?'checked':''}> ${d}</label>`).join('');
+}
+
+function renderEditor(){
+  if(!editorUnlocked)return;
+  document.getElementById('normalFee').value=state.fees.normal;
+  document.getElementById('paperFee').value=state.fees.paper;
+  const q=document.getElementById('editorSearch').value.trim().toLowerCase();
+  const root=document.getElementById('classEditor');
+  if(!state.classes.length){root.innerHTML='<div class="empty">No classes added yet.</div>';return}
+  root.innerHTML=state.classes.map(cls=>{
+    const shown=cls.students.filter(s=>s.name.toLowerCase().includes(q));
+    const s=cls.schedule||{days:[],start:'',end:''};
+    return `<div class="class-card" data-class-card="${cls.id}">
+      <div class="row-between" style="margin-bottom:10px">
+        <div><strong>${escapeHtml(cls.name)}</strong><span class="badge">${cls.type==='paper'?'Paper Class':'Normal Class'}</span><div class="small">${money(classFee(cls))} full monthly fee · ${escapeHtml(scheduleText(cls))}</div></div>
+        <button class="btn danger delete-class" data-class="${cls.id}">Delete Class</button>
+      </div>
+
+      <div class="grid">
+        <div class="c4">
+          <label>Class name</label>
+          <input class="edit-class-name" data-class="${cls.id}" value="${escapeHtml(cls.name)}">
+        </div>
+        <div class="c3">
+          <label>Class type</label>
+          <select class="edit-class-type" data-class="${cls.id}">
+            <option value="normal" ${cls.type==='normal'?'selected':''}>Normal Class</option>
+            <option value="paper" ${cls.type==='paper'?'selected':''}>Paper Class</option>
+          </select>
+        </div>
+        <div class="c2">
+          <label>Start</label>
+          <input class="schedule-start" data-class="${cls.id}" type="time" value="${s.start||''}">
+        </div>
+        <div class="c2">
+          <label>End</label>
+          <input class="schedule-end" data-class="${cls.id}" type="time" value="${s.end||''}">
+        </div>
+        <div class="c12">
+          <label>Class days</label>
+          <div class="days-picker" data-days-for="${cls.id}">${dayCheckboxes(s.days||[])}</div>
+        </div>
+        <div class="c12"><button class="btn save-class-settings" data-class="${cls.id}">Save Class & Schedule</button></div>
+      </div>
+
+      <div class="grid" style="margin-top:12px">
+        <div class="c8"><input class="student-name-input" data-class="${cls.id}" placeholder="Student name"></div>
+        <div class="c4"><button class="btn primary add-student" data-class="${cls.id}" style="width:100%">Add Student</button></div>
+      </div>
+
+      <div style="margin-top:10px">
+        ${shown.length?shown.map(st=>`<div class="student-row">
+          <div><div class="student-name">${escapeHtml(st.name)}</div><div class="small">${getAllTimeCounts(cls.id,st.id).pct}% overall attendance</div></div>
+          <span></span>
+          <button class="btn danger delete-student" data-class="${cls.id}" data-student="${st.id}">Remove</button>
+        </div>`).join(''):'<div class="small">No matching students.</div>'}
+      </div>
+    </div>`;
+  }).join('');
+
+  root.querySelectorAll('.add-student').forEach(btn=>btn.addEventListener('click',()=>{
+    const cls=getClass(btn.dataset.class);
+    const input=root.querySelector(`.student-name-input[data-class="${btn.dataset.class}"]`);
+    const name=input.value.trim();if(!name)return;
+    cls.students.push({id:uid(),name});saveState();refreshAll();
+  }));
+  root.querySelectorAll('.student-name-input').forEach(input=>input.addEventListener('keydown',e=>{
+    if(e.key==='Enter')root.querySelector(`.add-student[data-class="${input.dataset.class}"]`).click();
+  }));
+  root.querySelectorAll('.delete-student').forEach(btn=>btn.addEventListener('click',()=>{
+    const cls=getClass(btn.dataset.class);if(!confirm('Remove this student?'))return;
+    cls.students=cls.students.filter(s=>s.id!==btn.dataset.student);
+    Object.values(state.tutes).forEach(records=>{if(records&&records[btn.dataset.student])delete records[btn.dataset.student]});
+    saveState();refreshAll();
+  }));
+  root.querySelectorAll('.delete-class').forEach(btn=>btn.addEventListener('click',()=>{
+    if(!confirm('Delete this class, its attendance, and payment records?'))return;
+    const classId=btn.dataset.class;
+    state.classes=state.classes.filter(c=>c.id!==classId);
+    Object.keys(state.attendance).forEach(k=>{if(k.startsWith(classId+'__'))delete state.attendance[k]});
+    Object.keys(state.tutes).forEach(k=>{if(k.startsWith(classId+'__'))delete state.tutes[k]});
+    Object.keys(state.tuteNotes).forEach(k=>{if(k.startsWith(classId+'__'))delete state.tuteNotes[k]});
+    Object.keys(state.payments).forEach(k=>{if(k.startsWith(classId+'__'))delete state.payments[k]});
+    saveState();refreshAll();
+  }));
+  root.querySelectorAll('.save-class-settings').forEach(btn=>btn.addEventListener('click',()=>{
+    const id=btn.dataset.class, cls=getClass(id), card=root.querySelector(`[data-class-card="${id}"]`);
+    cls.name=card.querySelector('.edit-class-name').value.trim()||cls.name;
+    cls.type=card.querySelector('.edit-class-type').value;
+    cls.schedule={
+      days:[...card.querySelectorAll(`[data-days-for="${id}"] input:checked`)].map(x=>x.value),
+      start:card.querySelector('.schedule-start').value,
+      end:card.querySelector('.schedule-end').value
+    };
+    saveState();refreshAll();alert('Class and schedule saved.');
+  }));
+}
+
+
+function individualSessionsFor(month='',search='',status='all'){
+  const q=search.trim().toLowerCase();
+  return [...state.individualSessions]
+    .filter(s=>!month||String(s.date||'').startsWith(month))
+    .filter(s=>status==='all'||s.status===status)
+    .filter(s=>!q||`${s.name} ${s.notes||''} ${s.tuteName||''}`.toLowerCase().includes(q))
+    .sort((a,b)=>`${b.date||''} ${b.startTime||''}`.localeCompare(`${a.date||''} ${a.startTime||''}`));
+}
+
+function calculateIndividualIncome(month=''){
+  const sessions=state.individualSessions.filter(s=>!month||String(s.date||'').startsWith(month));
+  const expected=sessions.reduce((sum,s)=>sum+(Number(s.fee)||0),0);
+  const collected=sessions.filter(s=>s.status==='paid').reduce((sum,s)=>sum+(Number(s.fee)||0),0);
+  return {
+    expected,
+    collected,
+    outstanding:Math.max(0,expected-collected),
+    count:sessions.length,
+    paidCount:sessions.filter(s=>s.status==='paid').length
+  };
+}
+
+function calculateInstituteIncome(month=''){
+  const months=new Set();
+  if(month){
+    months.add(month);
+  }else{
+    Object.keys(state.attendance).forEach(key=>{
+      const marker=key.indexOf('__');
+      const date=marker>=0?key.slice(marker+2):'';
+      if(/^\d{4}-\d{2}/.test(date))months.add(date.slice(0,7));
+    });
+    Object.keys(state.payments).forEach(key=>{
+      const parts=key.split('__');
+      if(/^\d{4}-\d{2}$/.test(parts[1]||''))months.add(parts[1]);
+    });
+  }
+  let expected=0,collected=0,paidCount=0;
+  months.forEach(period=>{
+    state.classes.forEach(cls=>{
+      cls.students.forEach(student=>{
+        const counts=getMonthlyCounts(cls.id,student.id,period);
+        const due=dueAmount(classFee(cls),counts.p);
+        const payment=getPayment(cls.id,period,student.id);
+        expected+=due;
+        if(payment.status==='paid'){
+          collected+=due;
+          paidCount++;
+        }
+      });
+    });
+  });
+  return {expected,collected,outstanding:Math.max(0,expected-collected),paidCount,months:months.size};
+}
+
+function renderIndividualNameSuggestions(){
+  const list=document.getElementById('individualNameSuggestions');
+  if(!list)return;
+  const names=[...new Set(state.individualSessions.map(s=>s.name.trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+  list.innerHTML=names.map(name=>`<option value="${escapeHtml(name)}"></option>`).join('');
+}
+
+
+function individualStudentNames(){
+  return [...new Set(state.individualSessions.map(s=>String(s.name||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+}
+
+function refreshIndividualCalendarStudents(preferredName=''){
+  const select=document.getElementById('individualCalStudent');
+  if(!select)return;
+  const old=preferredName||select.value;
+  const names=individualStudentNames();
+  select.innerHTML='<option value="">All students</option>'+names.map(name=>`<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');
+  if(names.includes(old))select.value=old;
+  else select.value='';
+}
+
+function renderIndividualCalendar(){
+  const studentSelect=document.getElementById('individualCalStudent');
+  const monthInput=document.getElementById('individualCalMonth');
+  const root=document.getElementById('individualCalendarGrid');
+  const summary=document.getElementById('individualCalendarSummary');
+  if(!studentSelect||!monthInput||!root||!summary)return;
+  const selectedName=studentSelect.value;
+  const month=monthInput.value;
+  if(!month){summary.innerHTML='';root.innerHTML='<div class="empty" style="grid-column:1/-1">Select a month.</div>';return}
+  const sessions=[...state.individualSessions]
+    .filter(s=>String(s.date||'').startsWith(month))
+    .filter(s=>!selectedName||s.name===selectedName)
+    .sort((a,b)=>`${a.date||''} ${a.startTime||''}`.localeCompare(`${b.date||''} ${b.startTime||''}`));
+  const collected=sessions.filter(s=>s.status==='paid').reduce((sum,s)=>sum+(Number(s.fee)||0),0);
+  const tuteCount=sessions.filter(s=>s.tuteGiven).length;
+  summary.innerHTML=`<div class="row-between" style="margin-bottom:12px"><div><h2>${escapeHtml(selectedName||'All individual students')}</h2><div class="small">${escapeHtml(monthLabel(month))}</div></div><div><span class="pill">${sessions.length} session${sessions.length===1?'':'s'}</span> <span class="pill">${money(collected)} collected</span> <span class="pill">${tuteCount} tute${tuteCount===1?'':'s'} given</span></div></div>`;
+  const [y,m]=month.split('-').map(Number),first=new Date(y,m-1,1),last=new Date(y,m,0),start=first.getDay();
+  const byDate={};
+  sessions.forEach(session=>{(byDate[session.date]||(byDate[session.date]=[])).push(session)});
+  let cells='';
+  for(let i=0;i<start;i++)cells+='<div class="day muted"></div>';
+  for(let d=1;d<=last.getDate();d++){
+    const date=`${month}-${String(d).padStart(2,'0')}`;
+    const daySessions=byDate[date]||[];
+    const chips=daySessions.map(session=>{
+      const title=[session.name,`${formatTime(session.startTime)}-${formatTime(session.endTime)}`,session.status==='paid'?'Paid':'Unpaid',session.tuteGiven?'Tute given':'Tute not given',session.tuteName||''].filter(Boolean).join(' | ');
+      return `<div class="session-chip ${session.status}" title="${escapeHtml(title)}"><strong>${escapeHtml(formatTime(session.startTime))}</strong>${selectedName?'':`<span>${escapeHtml(session.name)}</span>`}<span>${session.status==='paid'?'Paid':'Unpaid'}${session.tuteGiven?' &middot; Tute':''}</span>${session.tuteName?`<span class="tute-calendar-note">${escapeHtml(session.tuteName)}</span>`:''}</div>`;
+    }).join('');
+    cells+=`<div class="day ${daySessions.length?'has-session':''}"><div class="num">${d}</div>${chips}</div>`;
+  }
+  root.innerHTML=cells;
+}
+
+function renderIndividualSessions(){
+  const root=document.getElementById('individualSessionList');
+  const summaryRoot=document.getElementById('individualQuickSummary');
+  if(!root||!summaryRoot)return;
+  const month=document.getElementById('individualMonth').value;
+  const search=document.getElementById('individualSearch').value;
+  const status=document.getElementById('individualStatusFilter').value;
+  const sessions=individualSessionsFor(month,search,status);
+  const totals=calculateIndividualIncome(month);
+  const period=monthLabel(month);
+  summaryRoot.innerHTML=`
+    <div class="summary"><div class="k">Sessions</div><div class="v">${totals.count}</div><div class="detail">${escapeHtml(period)}</div></div>
+    <div class="summary individual-total"><div class="k">Booked fees</div><div class="v">${money(totals.expected)}</div><div class="detail">All recorded sessions</div></div>
+    <div class="summary combined-total"><div class="k">Collected</div><div class="v">${money(totals.collected)}</div><div class="detail">${totals.paidCount} marked paid</div></div>
+    <div class="summary outstanding-total"><div class="k">Outstanding</div><div class="v">${money(totals.outstanding)}</div><div class="detail">Not yet paid</div></div>`;
+  renderIndividualNameSuggestions();
+  refreshIndividualCalendarStudents();
+  renderIndividualCalendar();
+  if(!sessions.length){
+    root.innerHTML=`<div class="empty">No individual classes found for ${escapeHtml(period.toLowerCase())}.</div>`;
+    return;
+  }
+  const rows=sessions.map(session=>`<tr>
+    <td data-label="Date"><strong>${escapeHtml(formatDate(session.date))}</strong></td>
+    <td data-label="Name"><div class="student-name">${escapeHtml(session.name)}</div>${session.notes?`<div class="small session-note">${escapeHtml(session.notes)}</div>`:''}${session.tuteName?`<div class="small tute-note-inline">Tute: ${escapeHtml(session.tuteName)}</div>`:''}</td>
+    <td data-label="Time">${escapeHtml(formatTime(session.startTime))}&ndash;${escapeHtml(formatTime(session.endTime))}<div class="duration-pill">${escapeHtml(durationText(session.startTime,session.endTime))}</div></td>
+    <td data-label="Fee" class="money">${money(session.fee)}</td>
+    <td data-label="Status"><span class="session-status ${session.status}">${session.status==='paid'?'Paid':'Unpaid'}</span></td>
+    <td data-label="Tute"><button class="btn tute-btn individual-tute ${session.tuteGiven?'selected':''}" type="button" data-id="${session.id}" aria-pressed="${session.tuteGiven?'true':'false'}">${session.tuteGiven?'Given':'Not given'}</button></td>
+    <td data-label="Actions">
+      <div class="row-actions">
+        <button class="btn individual-payment ${session.status==='paid'?'paid':''}" type="button" data-id="${session.id}" data-status="${session.status}">${session.status==='paid'?'Mark Unpaid':'Mark Paid'}</button>
+        <button class="btn individual-edit" type="button" data-id="${session.id}">Edit</button>
+        <button class="btn danger individual-delete" type="button" data-id="${session.id}">Delete</button>
+      </div>
+    </td>
+  </tr>`).join('');
+  root.innerHTML=`<div class="small" style="margin-bottom:8px">Showing ${sessions.length} record${sessions.length===1?'':'s'} &middot; ${escapeHtml(period)}</div>
+    <div style="overflow:auto"><table><thead><tr><th>Date</th><th>Name</th><th>Time</th><th>Fee</th><th>Status</th><th>Tute</th><th>Actions</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  root.querySelectorAll('.individual-payment').forEach(btn=>btn.addEventListener('click',()=>{
+    const session=state.individualSessions.find(s=>s.id===btn.dataset.id);if(!session)return;
+    session.status=btn.dataset.status==='paid'?'unpaid':'paid';
+    session.updatedAt=new Date().toISOString();
+    saveState();renderIndividualSessions();if(editorUnlocked)renderIncomeOverview();
+  }));
+  root.querySelectorAll('.individual-tute').forEach(btn=>btn.addEventListener('click',()=>{
+    const session=state.individualSessions.find(s=>s.id===btn.dataset.id);if(!session)return;
+    session.tuteGiven=!session.tuteGiven;
+    session.updatedAt=new Date().toISOString();
+    saveState();renderIndividualSessions();
+  }));
+  root.querySelectorAll('.individual-edit').forEach(btn=>btn.addEventListener('click',()=>startIndividualEdit(btn.dataset.id)));
+  root.querySelectorAll('.individual-delete').forEach(btn=>btn.addEventListener('click',()=>{
+    const session=state.individualSessions.find(s=>s.id===btn.dataset.id);if(!session)return;
+    if(!confirm(`Delete the individual class for ${session.name}?`))return;
+    state.individualSessions=state.individualSessions.filter(s=>s.id!==btn.dataset.id);
+    if(editingIndividualId===btn.dataset.id)resetIndividualForm();
+    saveState();renderIndividualSessions();if(editorUnlocked)renderIncomeOverview();
+  }));
+}
+
+function showIndividualFormMessage(message){
+  const el=document.getElementById('individualFormMessage');
+  if(!el)return;
+  el.textContent=message;
+  clearTimeout(showIndividualFormMessage.timer);
+  showIndividualFormMessage.timer=setTimeout(()=>{el.textContent=''},2600);
+}
+
+function resetIndividualForm(){
+  editingIndividualId=null;
+  document.getElementById('individualRecordId').value='';
+  document.getElementById('individualName').value='';
+  document.getElementById('individualDate').value=todayISO();
+  document.getElementById('individualStart').value='';
+  const end=document.getElementById('individualEnd');
+  end.value='';end.dataset.auto='true';
+  document.getElementById('individualFee').value='2000';
+  document.getElementById('individualStatus').value='paid';
+  document.getElementById('individualTuteGiven').value='no';
+  document.getElementById('individualTuteName').value='';
+  document.getElementById('individualNotes').value='';
+  document.getElementById('individualFormTitle').textContent='Add Individual Class';
+  document.getElementById('saveIndividualBtn').textContent='Add Class';
+  document.getElementById('cancelIndividualEditBtn').classList.add('hidden');
+}
+
+function startIndividualEdit(id){
+  const session=state.individualSessions.find(s=>s.id===id);if(!session)return;
+  editingIndividualId=id;
+  document.getElementById('individualRecordId').value=id;
+  document.getElementById('individualName').value=session.name;
+  document.getElementById('individualDate').value=session.date;
+  document.getElementById('individualStart').value=session.startTime||'';
+  const end=document.getElementById('individualEnd');
+  end.value=session.endTime||addHoursToTime(session.startTime,2);end.dataset.auto='false';
+  document.getElementById('individualFee').value=Number(session.fee)||0;
+  document.getElementById('individualStatus').value=session.status==='unpaid'?'unpaid':'paid';
+  document.getElementById('individualTuteGiven').value=session.tuteGiven?'yes':'no';
+  document.getElementById('individualTuteName').value=session.tuteName||'';
+  document.getElementById('individualNotes').value=session.notes||'';
+  document.getElementById('individualFormTitle').textContent='Edit Individual Class';
+  document.getElementById('saveIndividualBtn').textContent='Update Class';
+  document.getElementById('cancelIndividualEditBtn').classList.remove('hidden');
+  document.getElementById('individualFormCard').scrollIntoView({behavior:'smooth',block:'start'});
+  setTimeout(()=>document.getElementById('individualName').focus(),250);
+}
+
+function saveIndividualSession(event){
+  event.preventDefault();
+  const name=document.getElementById('individualName').value.trim();
+  const date=document.getElementById('individualDate').value;
+  const startTime=document.getElementById('individualStart').value;
+  const endTime=document.getElementById('individualEnd').value||addHoursToTime(startTime,2);
+  const fee=Number(document.getElementById('individualFee').value);
+  const status=document.getElementById('individualStatus').value==='unpaid'?'unpaid':'paid';
+  const tuteGiven=document.getElementById('individualTuteGiven').value==='yes';
+  const tuteName=document.getElementById('individualTuteName').value.trim();
+  const notes=document.getElementById('individualNotes').value.trim();
+  if(!name||!date||!startTime)return alert('Enter the name, date and start time.');
+  if(!Number.isFinite(fee)||fee<0)return alert('Enter a valid fee.');
+  const now=new Date().toISOString();
+  if(editingIndividualId){
+    const session=state.individualSessions.find(s=>s.id===editingIndividualId);
+    if(session)Object.assign(session,{name,date,startTime,endTime,fee,status,tuteGiven,tuteName,notes,updatedAt:now});
+    showIndividualFormMessage('Individual class updated.');
+  }else{
+    state.individualSessions.push({id:uid(),name,date,startTime,endTime,fee,status,tuteGiven,tuteName,notes,createdAt:now,updatedAt:now});
+    showIndividualFormMessage('Individual class added.');
+  }
+  document.getElementById('individualMonth').value=date.slice(0,7);
+  document.getElementById('individualCalMonth').value=date.slice(0,7);
+  saveState();
+  resetIndividualForm();
+  renderIndividualSessions();
+  const calendarStudent=document.getElementById('individualCalStudent');
+  if(calendarStudent&&[...calendarStudent.options].some(option=>option.value===name)){
+    calendarStudent.value=name;
+    renderIndividualCalendar();
+  }
+  if(editorUnlocked)renderIncomeOverview();
+}
+
+function renderIncomeOverview(){
+  const root=document.getElementById('incomeOverview');
+  const monthInput=document.getElementById('incomeMonth');
+  if(!root||!monthInput)return;
+  const month=monthInput.value;
+  const institute=calculateInstituteIncome(month);
+  const individual=calculateIndividualIncome(month);
+  const combined=institute.collected+individual.collected;
+  const outstanding=institute.outstanding+individual.outstanding;
+  const allInstitute=calculateInstituteIncome('');
+  const allIndividual=calculateIndividualIncome('');
+  root.innerHTML=`<div class="small" style="margin:12px 0 8px"><span class="pill">${escapeHtml(monthLabel(month))}</span></div>
+    <div class="summary-grid income-grid">
+      <div class="summary institute-total"><div class="k">Institute income</div><div class="v">${money(institute.collected)}</div><div class="detail">Expected ${money(institute.expected)}</div></div>
+      <div class="summary individual-total"><div class="k">Individual income</div><div class="v">${money(individual.collected)}</div><div class="detail">${individual.paidCount} paid session${individual.paidCount===1?'':'s'}</div></div>
+      <div class="summary combined-total"><div class="k">Combined income</div><div class="v">${money(combined)}</div><div class="detail">Paid records only</div></div>
+      <div class="summary outstanding-total"><div class="k">Outstanding</div><div class="v">${money(outstanding)}</div><div class="detail">Institute + individual</div></div>
+    </div>
+    ${month?`<div class="income-alltime"><div class="small"><strong>All-time collected:</strong> Institute ${money(allInstitute.collected)} · Individual ${money(allIndividual.collected)} · Combined ${money(allInstitute.collected+allIndividual.collected)}</div></div>`:''}`;
+}
+
+function exportIndividualExcel(){
+  if(typeof XLSX==='undefined')return alert('Excel export library did not load. Check your internet connection.');
+  const month=document.getElementById('individualMonth').value;
+  const search=document.getElementById('individualSearch').value;
+  const status=document.getElementById('individualStatusFilter').value;
+  const sessions=individualSessionsFor(month,search,status);
+  if(!sessions.length)return alert('No individual class records to export.');
+  const rows=sessions.map(s=>({
+    Name:s.name,
+    Date:s.date,
+    'Start Time':s.startTime,
+    'End Time':s.endTime,
+    Duration:durationText(s.startTime,s.endTime),
+    'Fee (Rs.)':Number(s.fee)||0,
+    'Payment Status':s.status==='paid'?'Paid':'Unpaid',
+    'Tute Given':s.tuteGiven?'Yes':'No',
+    'Tute Name':s.tuteName||'',
+    Notes:s.notes||''
+  }));
+  const totals=calculateIndividualIncome(month);
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),'Individual Classes');
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([
+    ['Period',monthLabel(month)],
+    ['Sessions',totals.count],
+    ['Booked Fees',totals.expected],
+    ['Collected',totals.collected],
+    ['Outstanding',totals.outstanding]
+  ]),'Summary');
+  XLSX.writeFile(wb,`Individual_Classes_${month||'All_Time'}.xlsx`);
+}
+
+function monthlyRows(cls,month,search=''){
+  return cls.students.filter(s=>s.name.toLowerCase().includes(search.toLowerCase())).map(s=>{
+    const c=getMonthlyCounts(cls.id,s.id,month);
+    const due=dueAmount(classFee(cls),c.p);
+    const pay=getPayment(cls.id,month,s.id);
+    return {student:s, ...c, due, status:pay.status||'unpaid'};
+  });
+}
+
+function renderReport(){
+  const classId=document.getElementById('reportClass').value;
+  const month=document.getElementById('reportMonth').value;
+  const search=document.getElementById('reportSearch').value.trim();
+  const cls=getClass(classId), root=document.getElementById('reportTable');
+  if(!cls){root.innerHTML='<div class="empty">Add a class first.</div>';return}
+  if(!month){root.innerHTML='<div class="empty">Select a month.</div>';return}
+  const rows=monthlyRows(cls,month,search);
+  if(!rows.length){root.innerHTML='<div class="empty">No matching students.</div>';return}
+  let expected=0,collected=0;
+  const html=rows.map(r=>{
+    expected+=r.due;if(r.status==='paid')collected+=r.due;
+    const plan=r.p===0?'No fee':r.p<=2?'Half payment':'Full payment';
+    return `<tr>
+      <td>${escapeHtml(r.student.name)}</td>
+      <td>${r.p}</td>
+      <td>${r.a}</td>
+      <td>${r.pct}%</td>
+      <td>${plan}</td>
+      <td class="money">${money(r.due)}</td>
+      <td><span class="${r.status==='paid'?'status-paid':'status-unpaid'}">${r.status==='paid'?'Paid':'Unpaid'}</span></td>
+      <td><button class="btn payment-toggle ${r.status==='paid'?'paid':''}" data-student="${r.student.id}" data-status="${r.status}">${r.status==='paid'?'Mark Unpaid':'Mark Paid'}</button></td>
+    </tr>`;
+  }).join('');
+  root.innerHTML=`<div class="small" style="margin-bottom:8px">${escapeHtml(cls.name)} · ${cls.type==='paper'?'Paper Class':'Normal Class'} · Full fee ${money(classFee(cls))}</div>
+    <div style="overflow:auto"><table><thead><tr><th>Student</th><th>Present</th><th>Absent</th><th>Attendance</th><th>Rule</th><th>Due</th><th>Status</th><th></th></tr></thead><tbody>${html}</tbody></table></div>
+    <div class="summary-grid">
+      <div class="summary"><div class="k">Expected income</div><div class="v">${money(expected)}</div></div>
+      <div class="summary"><div class="k">Collected</div><div class="v">${money(collected)}</div></div>
+      <div class="summary"><div class="k">Outstanding</div><div class="v">${money(expected-collected)}</div></div>
+    </div>`;
+  root.querySelectorAll('.payment-toggle').forEach(btn=>btn.addEventListener('click',()=>{
+    const key=paymentKey(cls.id,month,btn.dataset.student);
+    const newStatus=btn.dataset.status==='paid'?'unpaid':'paid';
+    state.payments[key]={status:newStatus,updatedAt:new Date().toISOString()};
+    saveState();renderReport();if(editorUnlocked)renderIncomeOverview();
+  }));
+}
+
+function weekdayName(date){return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][date.getDay()]}
+function renderCalendar(){
+  const classId=document.getElementById('calClass').value;
+  const studentId=document.getElementById('calStudent').value;
+  const month=document.getElementById('calMonth').value;
+  const cls=getClass(classId), root=document.getElementById('calendarGrid'), summary=document.getElementById('calendarSummary');
+  if(!cls||!studentId||!month){summary.innerHTML='';root.innerHTML='<div class="empty" style="grid-column:1/-1">Select a class, student, and month.</div>';return}
+  const st=cls.students.find(s=>s.id===studentId);if(!st)return;
+  const counts=getMonthlyCounts(cls.id,st.id,month);
+  const due=dueAmount(classFee(cls),counts.p), pay=getPayment(cls.id,month,st.id);
+  summary.innerHTML=`<div class="row-between" style="margin-bottom:12px"><div><h2>${escapeHtml(st.name)}</h2><div class="small">${escapeHtml(cls.name)} · ${month}</div></div><div><span class="pill">${counts.pct}% attendance</span> <span class="pill">${counts.p} P / ${counts.a} A</span> <span class="pill">${money(due)} · ${pay.status==='paid'?'Paid':'Unpaid'}</span></div></div>`;
+  const [y,m]=month.split('-').map(Number), first=new Date(y,m-1,1), last=new Date(y,m,0), start=first.getDay();
+  let cells='';
+  for(let i=0;i<start;i++)cells+='<div class="day muted"></div>';
+  for(let d=1;d<=last.getDate();d++){
+    const date=`${month}-${String(d).padStart(2,'0')}`;
+    const mark=getAttendance(cls.id,date)[st.id];
+    const dt=new Date(y,m-1,d);
+    const scheduled=(cls.schedule?.days||[]).includes(weekdayName(dt));
+    const klass=mark==='P'?'p':mark==='A'?'a':scheduled?'scheduled':'';
+    cells+=`<div class="day ${klass}"><div class="num">${d}</div><div class="mark">${mark==='P'?'Present':mark==='A'?'Absent':scheduled?'Scheduled':''}</div></div>`;
+  }
+  root.innerHTML=cells;
+}
+
+function refreshAll(){
+  refreshClassSelects();
+  renderAttendance();
+  if(editorUnlocked){renderEditor();renderIncomeOverview()}
+  renderReport();
+  renderCalendar();
+  renderIndividualSessions();
+}
+
+function exportExcel(){
+  const classId=document.getElementById('reportClass').value, month=document.getElementById('reportMonth').value, cls=getClass(classId);
+  if(!cls||!month)return alert('Select class and month.');
+  if(typeof XLSX==='undefined')return alert('Excel export library did not load. Check your internet connection.');
+  const rows=monthlyRows(cls,month,'');
+  const summaryData=rows.map(r=>({
+    Student:r.student.name,
+    Present:r.p,
+    Absent:r.a,
+    'Attendance %':r.pct,
+    'Payment Rule':r.p===0?'No fee':r.p<=2?'Half payment':'Full payment',
+    'Amount Due':r.due,
+    'Payment Status':r.status==='paid'?'Paid':'Unpaid'
+  }));
+  const daily=[];
+  Object.keys(state.attendance).filter(k=>k.startsWith(cls.id+'__')&&k.slice((cls.id+'__').length).startsWith(month)).sort().forEach(k=>{
+    const date=k.slice((cls.id+'__').length), rec=state.attendance[k],tuteRec=getTutes(cls.id,date),tuteName=getTuteNote(cls.id,date);
+    cls.students.forEach(s=>{if(rec[s.id])daily.push({Date:date,Student:s.name,Attendance:rec[s.id]==='P'?'Present':'Absent','Tute Given':tuteRec[s.id]?'Yes':'No','Tute Name':tuteName})});
+  });
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(summaryData),'Monthly Summary');
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(daily),'Daily Attendance');
+  XLSX.writeFile(wb,`${cls.name.replace(/[^\w\-]+/g,'_')}_${month}.xlsx`);
+}
+
+function exportPDF(){
+  const classId=document.getElementById('reportClass').value, month=document.getElementById('reportMonth').value, cls=getClass(classId);
+  if(!cls||!month)return alert('Select class and month.');
+  if(!window.jspdf?.jsPDF)return alert('PDF export library did not load. Check your internet connection.');
+  const rows=monthlyRows(cls,month,'');
+  const doc=new window.jspdf.jsPDF({orientation:'landscape'});
+  doc.setFontSize(16);doc.text('Class Attendance & Monthly Fee Report',14,14);
+  doc.setFontSize(10);doc.text(`${cls.name} | ${month} | ${cls.type==='paper'?'Paper Class':'Normal Class'} | Full fee ${money(classFee(cls))}`,14,22);
+  let expected=0,collected=0;
+  const body=rows.map(r=>{expected+=r.due;if(r.status==='paid')collected+=r.due;return[
+    r.student.name,String(r.p),String(r.a),`${r.pct}%`,
+    r.p===0?'No fee':r.p<=2?'Half payment':'Full payment',
+    money(r.due),r.status==='paid'?'Paid':'Unpaid'
+  ]});
+  doc.autoTable({startY:28,head:[['Student','Present','Absent','Attendance','Rule','Due','Status']],body});
+  const y=doc.lastAutoTable.finalY+10;
+  doc.text(`Expected: ${money(expected)}    Collected: ${money(collected)}    Outstanding: ${money(expected-collected)}`,14,y);
+  doc.save(`${cls.name.replace(/[^\w\-]+/g,'_')}_${month}.pdf`);
+}
+
+async function hashText(text){
+  try{
+    if(window.crypto?.subtle){
+      const data=new TextEncoder().encode(text);
+      const digest=await crypto.subtle.digest('SHA-256',data);
+      return Array.from(new Uint8Array(digest)).map(b=>b.toString(16).padStart(2,'0')).join('');
+    }
+  }catch(e){}
+  let h=2166136261;
+  for(let i=0;i<text.length;i++){h^=text.charCodeAt(i);h=Math.imul(h,16777619)}
+  return 'fallback_'+(h>>>0).toString(16);
+}
+
+function showPasswordModal(mode){
+  modalMode=mode;
+  const modal=document.getElementById('passwordModal');
+  const title=document.getElementById('modalTitle'), text=document.getElementById('modalText'), fields=document.getElementById('passwordFields');
+  document.getElementById('passwordError').textContent='';
+  if(mode==='setup'){
+    title.textContent='Set Editor Password';text.textContent='Create a password to protect Editor Mode on this device.';
+    fields.innerHTML='<label>New password</label><input id="pw1" type="password" autocomplete="new-password"><label style="margin-top:10px">Confirm password</label><input id="pw2" type="password" autocomplete="new-password">';
+  }else if(mode==='unlock'){
+    title.textContent='Unlock Editor';text.textContent='Enter your Editor Mode password.';
+    fields.innerHTML='<label>Password</label><input id="pw1" type="password" autocomplete="current-password">';
+  }else{
+    title.textContent='Change Editor Password';text.textContent='Enter a new password.';
+    fields.innerHTML='<label>New password</label><input id="pw1" type="password" autocomplete="new-password"><label style="margin-top:10px">Confirm password</label><input id="pw2" type="password" autocomplete="new-password">';
+  }
+  modal.classList.remove('hidden');setTimeout(()=>document.getElementById('pw1')?.focus(),50);
+}
+function closePasswordModal(){document.getElementById('passwordModal').classList.add('hidden');modalMode=null}
+
+async function confirmPasswordModal(){
+  const p1=document.getElementById('pw1')?.value||'',p2=document.getElementById('pw2')?.value||'',err=document.getElementById('passwordError');
+  if(modalMode==='setup'||modalMode==='change'){
+    if(p1.length<4){err.textContent='Use at least 4 characters.';return}
+    if(p1!==p2){err.textContent='Passwords do not match.';return}
+    state.settings.editorPasswordHash=await hashText(p1);saveState();editorUnlocked=true;closePasswordModal();openView('editor');
+  }else if(modalMode==='unlock'){
+    if(await hashText(p1)!==state.settings.editorPasswordHash){err.textContent='Incorrect password.';return}
+    editorUnlocked=true;closePasswordModal();openView('editor');
+  }
+}
+
+function requestEditor(){
+  if(editorUnlocked){openView('editor');return}
+  if(!state.settings.editorPasswordHash)showPasswordModal('setup');else showPasswordModal('unlock');
+}
+
+function updateWorkspaceVisibility(){
+  const instituteActive=activeWorkspace==='institute';
+  document.getElementById('instituteWorkspace').classList.toggle('hidden',!instituteActive);
+  document.getElementById('individualView').classList.toggle('hidden',instituteActive);
+  document.querySelector('.bottom-nav').classList.toggle('hidden',!instituteActive);
+  document.querySelectorAll('.workspace-btn').forEach(btn=>{
+    const selected=btn.dataset.workspace===activeWorkspace;
+    btn.classList.toggle('active',selected);
+    btn.setAttribute('aria-selected',selected?'true':'false');
+  });
+  document.getElementById('lockBtn').classList.toggle('hidden',!(editorUnlocked&&instituteActive));
+}
+
+function switchWorkspace(workspace){
+  activeWorkspace=workspace==='individual'?'individual':'institute';
+  updateWorkspaceVisibility();
+  if(activeWorkspace==='individual')renderIndividualSessions();
+  else openView(activeInstituteView);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function openView(view){
+  if(view==='editor'&&!editorUnlocked){requestEditor();return}
+  activeWorkspace='institute';
+  activeInstituteView=view;
+  ['attendance','report','calendar','editor'].forEach(v=>document.getElementById(v+'View').classList.toggle('hidden',v!==view));
+  document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.view===view));
+  updateWorkspaceVisibility();
+  if(view==='report')renderReport();
+  if(view==='calendar')renderCalendar();
+  if(view==='editor'){renderEditor();renderIncomeOverview()}
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+document.querySelectorAll('.navbtn').forEach(b=>b.addEventListener('click',()=>b.dataset.view==='editor'?requestEditor():openView(b.dataset.view)));
+document.querySelectorAll('.workspace-btn').forEach(b=>b.addEventListener('click',()=>switchWorkspace(b.dataset.workspace)));
+
+document.getElementById('attDate').value=todayISO();
+document.getElementById('reportMonth').value=currentMonth();
+document.getElementById('calMonth').value=currentMonth();
+document.getElementById('individualMonth').value=currentMonth();
+document.getElementById('individualCalMonth').value=currentMonth();
+document.getElementById('incomeMonth').value=currentMonth();
+resetIndividualForm();
+
+['attClass','attDate','attSearch'].forEach(id=>document.getElementById(id).addEventListener(id==='attSearch'?'input':'change',renderAttendance));
+['reportClass','reportMonth'].forEach(id=>document.getElementById(id).addEventListener('change',renderReport));
+document.getElementById('reportSearch').addEventListener('input',renderReport);
+document.getElementById('calClass').addEventListener('change',()=>{refreshCalendarStudents();renderCalendar()});
+document.getElementById('calStudent').addEventListener('change',renderCalendar);
+document.getElementById('calMonth').addEventListener('change',renderCalendar);
+document.getElementById('editorSearch').addEventListener('input',renderEditor);
+
+document.getElementById('individualForm').addEventListener('submit',saveIndividualSession);
+document.getElementById('cancelIndividualEditBtn').addEventListener('click',resetIndividualForm);
+document.getElementById('individualStart').addEventListener('change',()=>{
+  const start=document.getElementById('individualStart').value,end=document.getElementById('individualEnd');
+  if(!end.value||end.dataset.auto==='true'){end.value=addHoursToTime(start,2);end.dataset.auto='true'}
+});
+document.getElementById('individualEnd').addEventListener('input',e=>e.target.dataset.auto='false');
+document.getElementById('individualMonth').addEventListener('change',renderIndividualSessions);
+document.getElementById('individualSearch').addEventListener('input',renderIndividualSessions);
+document.getElementById('individualStatusFilter').addEventListener('change',renderIndividualSessions);
+document.getElementById('individualCalStudent').addEventListener('change',renderIndividualCalendar);
+document.getElementById('individualCalMonth').addEventListener('change',renderIndividualCalendar);
+document.getElementById('individualAllTimeBtn').addEventListener('click',()=>{document.getElementById('individualMonth').value='';renderIndividualSessions()});
+document.getElementById('individualExcelBtn').addEventListener('click',exportIndividualExcel);
+document.getElementById('incomeMonth').addEventListener('change',renderIncomeOverview);
+document.getElementById('incomeCurrentMonthBtn').addEventListener('click',()=>{document.getElementById('incomeMonth').value=currentMonth();renderIncomeOverview()});
+document.getElementById('incomeAllTimeBtn').addEventListener('click',()=>{document.getElementById('incomeMonth').value='';renderIncomeOverview()});
+
+document.getElementById('addClassBtn').addEventListener('click',()=>{
+  const name=document.getElementById('newClassName').value.trim(),type=document.getElementById('newClassType').value;
+  if(!name)return alert('Enter a class name.');
+  state.classes.push({id:uid(),name,type,students:[],schedule:{days:[],start:'',end:''}});
+  document.getElementById('newClassName').value='';saveState();refreshAll();
+});
+document.getElementById('saveFeesBtn').addEventListener('click',()=>{
+  state.fees.normal=Number(document.getElementById('normalFee').value)||0;
+  state.fees.paper=Number(document.getElementById('paperFee').value)||0;
+  saveState();refreshAll();alert('Fee settings saved.');
+});
+document.getElementById('excelBtn').addEventListener('click',exportExcel);
+document.getElementById('pdfBtn').addEventListener('click',exportPDF);
+
+document.getElementById('exportBtn').addEventListener('click',()=>{
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='attendance-backup.json';a.click();URL.revokeObjectURL(url);
+});
+document.getElementById('importFile').addEventListener('change',async e=>{
+  const file=e.target.files[0];if(!file)return;
+  try{state=migrate(JSON.parse(await file.text()));saveState();refreshAll();alert('Data imported successfully.')}catch{alert('Invalid backup file.')}
+  e.target.value='';
+});
+document.getElementById('resetBtn').addEventListener('click',()=>{
+  if(!confirm('Reset institute classes, individual classes, attendance, payments and password settings?'))return;
+  state=clone(defaultState);saveState();editorUnlocked=false;openView('attendance');refreshAll();
+});
+document.getElementById('changePasswordBtn').addEventListener('click',()=>showPasswordModal('change'));
+document.getElementById('lockBtn').addEventListener('click',()=>{editorUnlocked=false;openView('attendance')});
+document.getElementById('modalCancel').addEventListener('click',closePasswordModal);
+document.getElementById('modalConfirm').addEventListener('click',confirmPasswordModal);
+document.getElementById('passwordFields').addEventListener('keydown',e=>{if(e.key==='Enter')confirmPasswordModal()});
+
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();pendingInstallPrompt=e;document.getElementById('installBtn').classList.remove('hidden');
+});
+document.getElementById('installBtn').addEventListener('click',async()=>{
+  if(pendingInstallPrompt){pendingInstallPrompt.prompt();await pendingInstallPrompt.userChoice;pendingInstallPrompt=null;document.getElementById('installBtn').classList.add('hidden')}
+  else alert('On iPhone/iPad: open in Safari, tap Share, then “Add to Home Screen”. On Android/Chrome: use the browser menu and choose “Install app” or “Add to Home screen”.');
+});
+window.addEventListener('appinstalled',()=>document.getElementById('installBtn').classList.add('hidden'));
+
+if('serviceWorker' in navigator && location.protocol!=='file:'){
+  navigator.serviceWorker.register('./sw.js').catch(()=>{});
+}
+
+refreshAll();
+updateWorkspaceVisibility();
+</script>
+
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js')
+        .then(registration => {
+          console.log('Service Worker registered with scope:', registration.scope);
+        })
+        .catch(error => {
+          console.error('Service Worker registration failed:', error);
+        });
+    });
+  }
+</script>
+
+</body>
+</html>
