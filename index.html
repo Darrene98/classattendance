@@ -1282,7 +1282,7 @@ textarea{
           <button id="pdfBtn" class="btn">Export PDF</button>
         </div>
       </div>
-      <div class="notice">Fee rule: 1–2 days present = half payment; 3+ days present = full payment; 0 days = Rs. 0.</div>
+      <div class="notice">Fee rule: 1 day present = half payment; 2+ days present = full payment; 0 days = Rs. 0.</div>
       <div id="reportTable"></div>
     </div>
   </section>
@@ -1352,6 +1352,27 @@ textarea{
         </div>
       </div>
       <div id="classEditor"></div>
+    </div>
+
+    <div class="card">
+      <div class="row-between">
+        <div>
+          <h2>Tute Distribution Calculator</h2>
+          <div class="small">Choose a group class and lesson/tute name to see how many tutes were marked as given.</div>
+        </div>
+        <span class="badge">Editor tool</span>
+      </div>
+      <div class="grid" style="margin-top:12px">
+        <div class="c6">
+          <label>Class</label>
+          <select id="tuteCountClass"></select>
+        </div>
+        <div class="c6">
+          <label>Lesson / tute name</label>
+          <select id="tuteCountLesson"></select>
+        </div>
+      </div>
+      <div id="tuteCountResult" style="margin-top:12px"></div>
     </div>
 
     <div class="card">
@@ -1702,8 +1723,13 @@ function saveState(){localStorage.setItem(STORAGE_KEY,JSON.stringify(state))}
 
 function setAttendance(classId,date,studentId,value){
   const key=attendanceKey(classId,date);
-  if(!state.attendance[key])state.attendance[key]={};
-  state.attendance[key][studentId]=value;
+  if(value==='P'||value==='A'){
+    if(!state.attendance[key])state.attendance[key]={};
+    state.attendance[key][studentId]=value;
+  }else if(state.attendance[key]){
+    delete state.attendance[key][studentId];
+    if(!Object.keys(state.attendance[key]).length)delete state.attendance[key];
+  }
   saveState();
 }
 
@@ -1750,7 +1776,7 @@ function getAllTimeCounts(classId,studentId){
 
 function dueAmount(fullFee,days){
   if(days<=0)return 0;
-  if(days<=2)return fullFee/2;
+  if(days===1)return fullFee/2;
   return fullFee;
 }
 
@@ -1792,11 +1818,12 @@ function renderAttendance(){
   const att=getAttendance(classId,date);
   const tutes=getTutes(classId,date);
   const tuteNote=getTuteNote(classId,date);
+  const selectedMonth=date.slice(0,7);
   const studentHtml=students.length?students.map(s=>{
-    const all=getAllTimeCounts(classId,s.id);
+    const monthly=getMonthlyCounts(classId,s.id,selectedMonth);
     const tuteGiven=tutes[s.id]===true;
     return `<div class="student-row attendance-row">
-      <div class="student-info"><div class="student-name">${escapeHtml(s.name)}</div><div class="small">Attendance ${all.pct}% &middot; ${all.p} present / ${all.a} absent</div></div>
+      <div class="student-info"><div class="student-name">${escapeHtml(s.name)}</div><div class="small">This month: ${monthly.pct}% &middot; ${monthly.p} present / ${monthly.a} absent</div></div>
       <button class="att-btn present attendance-choice ${att[s.id]==='P'?'selected':''}" data-student="${s.id}" data-val="P">Present</button>
       <button class="att-btn absent attendance-choice ${att[s.id]==='A'?'selected':''}" data-student="${s.id}" data-val="A">Absent</button>
       <button class="att-btn tute-btn group-tute ${tuteGiven?'selected':''}" type="button" data-student="${s.id}" aria-pressed="${tuteGiven?'true':'false'}">${tuteGiven?'Tute Given':'Tute'}</button>
@@ -1808,7 +1835,10 @@ function renderAttendance(){
     <div class="small" style="margin-top:5px">Saved automatically for ${escapeHtml(date)}.</div>
   </div>`;
   box.querySelectorAll('.attendance-choice').forEach(btn=>btn.addEventListener('click',()=>{
-    setAttendance(classId,date,btn.dataset.student,btn.dataset.val);renderAttendance();
+    const current=getAttendance(classId,date)[btn.dataset.student];
+    const nextValue=current===btn.dataset.val?null:btn.dataset.val;
+    setAttendance(classId,date,btn.dataset.student,nextValue);
+    renderAttendance();
   }));
   box.querySelectorAll('.group-tute').forEach(btn=>btn.addEventListener('click',()=>{
     const currentlyGiven=getTutes(classId,date)[btn.dataset.student]===true;
@@ -1822,12 +1852,92 @@ function dayCheckboxes(selected=[]){
   return days.map(d=>`<label class="daycheck"><input type="checkbox" value="${d}" ${selected.includes(d)?'checked':''}> ${d}</label>`).join('');
 }
 
+function getTuteDistributionGroups(classId){
+  if(!classId)return [];
+  const prefix=classId+'__';
+  const keys=new Set([
+    ...Object.keys(state.tutes||{}),
+    ...Object.keys(state.tuteNotes||{})
+  ]);
+  const groups=new Map();
+
+  [...keys].sort().forEach(key=>{
+    if(!key.startsWith(prefix))return;
+    const date=key.slice(prefix.length);
+    const records=state.tutes[key]||{};
+    const lesson=(state.tuteNotes[key]||'').trim()||'(No lesson / tute name)';
+    if(!groups.has(lesson)){
+      groups.set(lesson,{lesson,count:0,dates:new Set(),studentIds:new Set()});
+    }
+    const group=groups.get(lesson);
+    group.dates.add(date);
+    Object.entries(records).forEach(([studentId,given])=>{
+      if(given===true){
+        group.count++;
+        group.studentIds.add(studentId);
+      }
+    });
+  });
+
+  return [...groups.values()]
+    .map(group=>({
+      lesson:group.lesson,
+      count:group.count,
+      dates:[...group.dates].sort(),
+      studentCount:group.studentIds.size
+    }))
+    .sort((a,b)=>a.lesson.localeCompare(b.lesson));
+}
+
+function refreshTuteDistribution(){
+  const classSelect=document.getElementById('tuteCountClass');
+  const lessonSelect=document.getElementById('tuteCountLesson');
+  const result=document.getElementById('tuteCountResult');
+  if(!classSelect||!lessonSelect||!result)return;
+
+  const oldClass=classSelect.value;
+  classSelect.innerHTML=state.classes.length
+    ?state.classes.map(cls=>`<option value="${cls.id}">${escapeHtml(cls.name)}</option>`).join('')
+    :'<option value="">No classes added</option>';
+  if(state.classes.some(cls=>cls.id===oldClass))classSelect.value=oldClass;
+
+  const classId=classSelect.value;
+  const groups=getTuteDistributionGroups(classId);
+  const oldLesson=lessonSelect.value;
+  lessonSelect.innerHTML=groups.length
+    ?groups.map(group=>`<option value="${escapeHtml(group.lesson)}">${escapeHtml(group.lesson)}</option>`).join('')
+    :'<option value="">No tute records</option>';
+  if(groups.some(group=>group.lesson===oldLesson))lessonSelect.value=oldLesson;
+
+  const selected=groups.find(group=>group.lesson===lessonSelect.value)||groups[0];
+  if(!classId){
+    result.innerHTML='<div class="empty">Add a class first.</div>';
+    return;
+  }
+  if(!selected){
+    result.innerHTML='<div class="empty">No tute distribution records yet. In Attendance, mark “Tute Given” and enter the tute name / lesson note for the class date.</div>';
+    return;
+  }
+
+  if(lessonSelect.value!==selected.lesson)lessonSelect.value=selected.lesson;
+  const dateText=selected.dates.length
+    ?selected.dates.map(formatDate).join(', ')
+    :'No class dates recorded';
+
+  result.innerHTML=`<div class="summary-grid">
+    <div class="summary"><div class="k">Tutes distributed</div><div class="v">${selected.count}</div><div class="detail">${escapeHtml(selected.lesson)}</div></div>
+    <div class="summary"><div class="k">Students reached</div><div class="v">${selected.studentCount}</div><div class="detail">Unique students marked “Tute Given”</div></div>
+    <div class="summary"><div class="k">Class dates</div><div class="v">${selected.dates.length}</div><div class="detail">${escapeHtml(dateText)}</div></div>
+  </div>`;
+}
+
 function renderEditor(){
   if(!editorUnlocked)return;
   document.getElementById('normalFee').value=state.fees.normal;
   document.getElementById('paperFee').value=state.fees.paper;
   const q=document.getElementById('editorSearch').value.trim().toLowerCase();
   const root=document.getElementById('classEditor');
+  refreshTuteDistribution();
   if(!state.classes.length){root.innerHTML='<div class="empty">No classes added yet.</div>';return}
   root.innerHTML=state.classes.map(cls=>{
     const shown=cls.students.filter(s=>s.name.toLowerCase().includes(q));
@@ -1925,7 +2035,7 @@ function individualSessionsFor(month='',search='',status='all'){
     .filter(s=>!month||String(s.date||'').startsWith(month))
     .filter(s=>status==='all'||s.status===status)
     .filter(s=>!q||`${s.name} ${s.notes||''} ${s.tuteName||''}`.toLowerCase().includes(q))
-    .sort((a,b)=>`${b.date||''} ${b.startTime||''}`.localeCompare(`${a.date||''} ${a.startTime||''}`));
+    .sort((a,b)=>`${a.date||''} ${a.startTime||''}`.localeCompare(`${b.date||''} ${b.startTime||''}`));
 }
 
 function calculateIndividualIncome(month=''){
@@ -2246,7 +2356,7 @@ function renderReport(){
   let expected=0,collected=0;
   const html=rows.map(r=>{
     expected+=r.due;if(r.status==='paid')collected+=r.due;
-    const plan=r.p===0?'No fee':r.p<=2?'Half payment':'Full payment';
+    const plan=r.p===0?'No fee':r.p===1?'Half payment':'Full payment';
     return `<tr>
       <td>${escapeHtml(r.student.name)}</td>
       <td>${r.p}</td>
@@ -2317,7 +2427,7 @@ function exportExcel(){
     Present:r.p,
     Absent:r.a,
     'Attendance %':r.pct,
-    'Payment Rule':r.p===0?'No fee':r.p<=2?'Half payment':'Full payment',
+    'Payment Rule':r.p===0?'No fee':r.p===1?'Half payment':'Full payment',
     'Amount Due':r.due,
     'Payment Status':r.status==='paid'?'Paid':'Unpaid'
   }));
@@ -2343,7 +2453,7 @@ function exportPDF(){
   let expected=0,collected=0;
   const body=rows.map(r=>{expected+=r.due;if(r.status==='paid')collected+=r.due;return[
     r.student.name,String(r.p),String(r.a),`${r.pct}%`,
-    r.p===0?'No fee':r.p<=2?'Half payment':'Full payment',
+    r.p===0?'No fee':r.p===1?'Half payment':'Full payment',
     money(r.due),r.status==='paid'?'Paid':'Unpaid'
   ]});
   doc.autoTable({startY:28,head:[['Student','Present','Absent','Attendance','Rule','Due','Status']],body});
@@ -2453,6 +2563,8 @@ document.getElementById('calClass').addEventListener('change',()=>{refreshCalend
 document.getElementById('calStudent').addEventListener('change',renderCalendar);
 document.getElementById('calMonth').addEventListener('change',renderCalendar);
 document.getElementById('editorSearch').addEventListener('input',renderEditor);
+document.getElementById('tuteCountClass').addEventListener('change',refreshTuteDistribution);
+document.getElementById('tuteCountLesson').addEventListener('change',refreshTuteDistribution);
 
 document.getElementById('individualForm').addEventListener('submit',saveIndividualSession);
 document.getElementById('cancelIndividualEditBtn').addEventListener('click',resetIndividualForm);
