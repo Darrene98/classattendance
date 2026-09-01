@@ -1032,8 +1032,8 @@ textarea{
   font-weight:650;
 }
 
-#individualView > .card:nth-child(2){border-top:4px solid #7c3aed}
-#individualView > .card:nth-child(3){border-top:4px solid #06b6d4}
+.individual-form-card{border-top:4px solid #7c3aed}
+.individual-register-card{border-top:4px solid #06b6d4}
 
 @media(max-width:760px){
   .workspace-switch{grid-template-columns:1fr}
@@ -1138,7 +1138,7 @@ textarea{
 
 /* ---------- INDIVIDUAL MONTHLY CALENDAR ---------- */
 
-#individualView > .card:nth-child(4){border-top:4px solid #f59e0b}
+.individual-calendar-card{border-top:4px solid #f59e0b}
 
 .individual-calendar .day{
   min-height:112px;
@@ -1180,6 +1180,264 @@ textarea{
   .student-row.attendance-row{grid-template-columns:repeat(3,minmax(0,1fr))}
   .att-btn.tute-btn{min-width:0}
   .student-row > .student-info{grid-column:1/-1}
+}
+
+/* ---------- GROUPED INDIVIDUAL REGISTER ---------- */
+
+.individual-grouped-table td{
+  vertical-align:top;
+}
+
+.individual-name-cell{
+  min-width:170px;
+}
+
+.individual-session-stack{
+  display:grid;
+  gap:10px;
+  min-width:520px;
+}
+
+.individual-session-item{
+  border:1px solid #e0e7ff;
+  border-radius:14px;
+  padding:11px 12px;
+  background:linear-gradient(135deg,#ffffff,#faf5ff 58%,#eff6ff);
+  box-shadow:0 4px 14px rgba(79,70,229,.05);
+}
+
+.individual-session-item + .individual-session-item{
+  margin-top:0;
+}
+
+.individual-session-top{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+}
+
+.individual-session-date{
+  color:#312e81;
+  font-weight:800;
+}
+
+.individual-session-time{
+  margin-top:3px;
+  color:#475569;
+  font-size:.78rem;
+  font-weight:650;
+}
+
+.individual-session-meta{
+  display:flex;
+  gap:6px;
+  flex-wrap:wrap;
+  align-items:center;
+}
+
+.individual-session-notes{
+  margin-top:8px;
+  padding-top:8px;
+  border-top:1px dashed #ddd6fe;
+}
+
+.individual-session-actions{
+  margin-top:9px;
+}
+
+.individual-person-summary{
+  min-width:150px;
+  display:grid;
+  gap:6px;
+}
+
+.individual-person-summary .mini-total{
+  padding:7px 9px;
+  border-radius:10px;
+  background:#fafafa;
+  border:1px solid #ede9fe;
+}
+
+.individual-person-summary .mini-total span{
+  display:block;
+  color:var(--muted);
+  font-size:.68rem;
+  text-transform:uppercase;
+  font-weight:750;
+  letter-spacing:.03em;
+}
+
+.individual-person-summary .mini-total strong{
+  display:block;
+  margin-top:2px;
+  color:#312e81;
+}
+
+/* ---------- CLICKABLE INDIVIDUAL CALENDAR ---------- */
+
+.individual-calendar .individual-calendar-day{
+  cursor:pointer;
+  outline:none;
+}
+
+.individual-calendar .individual-calendar-day:hover{
+  transform:translateY(-2px);
+  box-shadow:0 7px 18px rgba(79,70,229,.14);
+  border-color:#a78bfa;
+}
+
+.individual-calendar .individual-calendar-day:focus-visible{
+  box-shadow:0 0 0 4px rgba(124,58,237,.16),0 7px 18px rgba(79,70,229,.12);
+  border-color:#7c3aed;
+}
+
+.individual-calendar .day-count{
+  float:right;
+  min-width:20px;
+  height:20px;
+  padding:0 6px;
+  display:inline-grid;
+  place-items:center;
+  border-radius:999px;
+  background:#ede9fe;
+  color:#6d28d9;
+  font-size:.64rem;
+  font-weight:850;
+}
+
+.individual-day-modal-card{
+  width:min(620px,100%);
+  max-height:min(82vh,760px);
+  overflow:auto;
+}
+
+.individual-day-list{
+  display:grid;
+  gap:10px;
+  margin-top:12px;
+}
+
+.individual-day-session{
+  border:1px solid #ddd6fe;
+  border-radius:14px;
+  padding:12px;
+  background:linear-gradient(135deg,#fff,#faf5ff);
+}
+
+.individual-day-session.paid{border-left:4px solid #0d9488}
+.individual-day-session.unpaid{border-left:4px solid #ef4444}
+
+.individual-day-session .day-session-name{
+  color:#312e81;
+  font-weight:850;
+  font-size:.98rem;
+}
+
+.individual-day-session .day-session-time{
+  margin-top:3px;
+  color:#475569;
+  font-weight:700;
+}
+
+.individual-day-session .day-session-details{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  margin-top:8px;
+}
+
+@media(max-width:760px){
+  .individual-session-stack{min-width:0}
+  .individual-name-cell{min-width:0}
+  .individual-person-summary{min-width:0}
+  #individualSessionList td[data-label="Classes"]{
+    display:block;
+  }
+  #individualSessionList td[data-label="Classes"]::before{
+    display:block;
+    margin-bottom:7px;
+  }
+}
+
+
+/* ---------- ENHANCED DASHBOARD / INDIVIDUAL TOOLS ---------- */
+
+.individual-dashboard-card{border-top:4px solid #0d9488}
+.individual-yearly-card{border-top:4px solid #2563eb}
+.dashboard-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+.dashboard-columns{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.dashboard-list{display:grid;gap:8px}
+.dashboard-item{border:1px solid #e0e7ff;border-radius:13px;padding:10px 11px;background:linear-gradient(135deg,#fff,#faf5ff)}
+.dashboard-item .title{font-weight:800;color:#312e81}
+.dashboard-item .meta{font-size:.76rem;color:var(--muted);margin-top:3px;line-height:1.4}
+.dashboard-backup{margin-top:12px;padding:10px 12px;border:1px solid #fed7aa;border-radius:12px;background:#fff7ed;color:#9a3412}
+.dashboard-backup.ok{border-color:#a7f3d0;background:#ecfdf5;color:#047857}
+
+.form-subsection{grid-column:1/-1;border:1px dashed #c4b5fd;border-radius:14px;padding:12px;background:linear-gradient(135deg,#faf5ff,#eff6ff)}
+.form-subsection-title{font-size:.78rem;font-weight:850;color:#6d28d9;text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px}
+.repeat-date-row{display:flex;gap:8px;align-items:end;flex-wrap:wrap}
+.repeat-date-row > div{min-width:190px;flex:1}
+.repeat-date-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.repeat-date-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 8px;border-radius:999px;background:#ede9fe;color:#5b21b6;font-size:.72rem;font-weight:750}
+.repeat-date-chip button{border:0;background:transparent;color:#7c3aed;font-weight:900;padding:0;line-height:1}
+.quick-next-wrap{margin-top:10px;padding:10px 12px;border-radius:13px;border:1px solid #bbf7d0;background:#f0fdf4;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.reschedule-info{padding:10px 12px;border-radius:12px;background:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8;font-size:.8rem}
+
+.person-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.archive-badge{display:inline-flex;align-items:center;padding:3px 7px;border-radius:999px;background:#f3f4f6;color:#6b7280;font-size:.68rem;font-weight:800;margin-left:5px}
+.subject-line{font-weight:800;color:#4338ca;margin-top:4px}
+.location-line{font-size:.75rem;color:#64748b;margin-top:2px}
+.reschedule-history{margin-top:6px;font-size:.72rem;color:#2563eb}
+
+.tute-search-summary{margin:10px 0;padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,#faf5ff,#f5f3ff);border:1px solid #ddd6fe;color:#5b21b6;font-size:.8rem}
+
+.profile-modal-card{width:min(760px,100%);max-height:min(86vh,820px);overflow:auto}
+.profile-history-list{display:grid;gap:9px;margin-top:12px}
+.profile-history-item{border:1px solid #e0e7ff;border-radius:13px;padding:10px 12px;background:#fff}
+.profile-history-item .profile-title{font-weight:800;color:#312e81}
+
+.income-chart-wrap{overflow-x:auto;margin-top:14px;padding-bottom:6px}
+.income-chart{display:flex;align-items:flex-end;gap:14px;min-width:680px;height:270px;padding:20px 12px 34px;border:1px solid #e0e7ff;border-radius:16px;background:linear-gradient(180deg,#faf5ff,#fff)}
+.income-month{height:100%;min-width:82px;flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative}
+.income-bars{height:190px;width:100%;display:flex;align-items:flex-end;justify-content:center;gap:5px}
+.income-bar{width:22%;min-width:14px;border-radius:7px 7px 2px 2px;min-height:2px;position:relative}
+.income-bar.institute{background:linear-gradient(180deg,#8b5cf6,#6d28d9)}
+.income-bar.individual{background:linear-gradient(180deg,#ec4899,#be185d)}
+.income-bar.combined{background:linear-gradient(180deg,#14b8a6,#0f766e)}
+.income-month-label{position:absolute;bottom:-26px;font-size:.68rem;font-weight:800;color:#64748b;white-space:nowrap}
+.chart-legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;font-size:.74rem;color:var(--muted)}
+.chart-legend span::before{content:'';display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}
+.chart-legend .inst::before{background:#7c3aed}.chart-legend .ind::before{background:#db2777}.chart-legend .comb::before{background:#0d9488}
+
+.archive-list{display:grid;gap:8px;margin-top:12px}
+.archive-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid #e5e7eb;border-radius:12px;background:#fff;flex-wrap:wrap}
+.archive-row.archived{background:#f9fafb;opacity:.86}
+.cloud-ready-box{margin-top:12px;padding:12px;border-radius:13px;border:1px dashed #93c5fd;background:#eff6ff}
+
+.yearly-top-students{display:grid;gap:7px;margin-top:10px}
+.yearly-student{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border:1px solid #e0e7ff;border-radius:11px;background:#fff}
+
+.mobile-only{display:none}
+@media(max-width:760px){
+  .dashboard-metrics{grid-template-columns:1fr 1fr}
+  .dashboard-columns{grid-template-columns:1fr}
+  .individual-session-item{padding:12px;border-radius:16px}
+  .individual-session-actions .btn,.person-actions .btn{flex:1 1 calc(50% - 6px);text-align:center}
+  .individual-person-summary{grid-template-columns:repeat(3,1fr);gap:6px}
+  .individual-person-summary .mini-total{padding:7px}
+  .individual-grouped-table tr{padding:12px !important;border-radius:18px !important}
+  .individual-grouped-table td[data-label="Name"]{padding-bottom:10px;border-bottom:1px solid #ede9fe}
+  .individual-grouped-table td[data-label="Totals"]{display:block}
+  .individual-grouped-table td[data-label="Totals"]::before{display:block;margin-bottom:7px}
+  .quick-next-wrap .btn{width:100%}
+  .repeat-date-row > div{min-width:100%}
+  .mobile-only{display:block}
+}
+@media(max-width:480px){
+  .dashboard-metrics{grid-template-columns:1fr}
+  .individual-person-summary{grid-template-columns:1fr}
 }
 
 /* ---------- APP FOOTER ---------- */
@@ -1354,6 +1612,25 @@ textarea{
       <div id="classEditor"></div>
     </div>
 
+
+
+    <div class="card">
+      <div class="row-between">
+        <div>
+          <h2>Individual Student Archive</h2>
+          <div class="small">Archive inactive individual students without deleting their class history. Archived students stay available in historical reports and can be restored here.</div>
+        </div>
+        <span class="badge">Editor only</span>
+      </div>
+      <div class="grid" style="margin-top:12px">
+        <div class="c6">
+          <label>Search individual students</label>
+          <input id="individualArchiveSearch" placeholder="Search student name">
+        </div>
+      </div>
+      <div id="individualArchiveList" class="archive-list"></div>
+    </div>
+
     <div class="card">
       <div class="row-between">
         <div>
@@ -1415,12 +1692,53 @@ textarea{
     </div>
 
     <div class="card">
-      <h2>Backup</h2>
+      <div class="row-between">
+        <div>
+          <h2>Income Trend</h2>
+          <div class="small">Monthly paid income comparison for Institute, Individual, and Combined income.</div>
+        </div>
+        <div style="min-width:170px">
+          <label>Months to show</label>
+          <select id="incomeChartMonths">
+            <option value="6">Last 6 months</option>
+            <option value="12" selected>Last 12 months</option>
+          </select>
+        </div>
+      </div>
+      <div id="incomeChart"></div>
+    </div>
+
+    <div class="card">
+      <h2>Backup & Cloud Preparation</h2>
       <div class="row-actions">
         <button id="exportBtn" class="btn">Export JSON Backup</button>
         <label class="btn" for="importFile">Import Backup</label>
         <input id="importFile" type="file" accept=".json" class="hidden">
         <button id="resetBtn" class="btn danger">Reset All Data</button>
+      </div>
+      <div class="grid" style="margin-top:14px">
+        <div class="c4">
+          <label>Backup reminder every</label>
+          <select id="backupReminderDays">
+            <option value="3">3 days</option>
+            <option value="7">7 days</option>
+            <option value="14">14 days</option>
+            <option value="30">30 days</option>
+          </select>
+        </div>
+        <div class="c4" style="display:flex;align-items:end">
+          <button id="saveBackupReminderBtn" class="btn" type="button" style="width:100%">Save Reminder</button>
+        </div>
+      </div>
+      <div id="backupReminderStatus" class="small" style="margin-top:10px"></div>
+      <div class="cloud-ready-box">
+        <strong>Firebase-ready preparation</strong>
+        <div class="small" style="margin-top:5px">The app remains local-first for now. You can store a Firebase Project ID here so the file is ready for a later secure Firestore integration. No cloud sync is enabled until Firebase authentication/security rules and the web app configuration are added.</div>
+        <div class="grid" style="margin-top:10px">
+          <div class="c8"><label>Firebase Project ID (optional)</label><input id="firebaseProjectId" placeholder="e.g. my-class-register"></div>
+          <div class="c4" style="display:flex;align-items:end"><button id="saveFirebasePrepBtn" class="btn" type="button" style="width:100%">Save Project ID</button></div>
+        </div>
+        <div class="small" style="margin-top:6px">Do not paste service-account private keys into this HTML file.</div>
       </div>
       <div class="small" style="margin-top:8px">Until a cloud backend is connected, data is stored in this browser/device.</div>
     </div>
@@ -1429,19 +1747,31 @@ textarea{
   </div>
 
   <section id="individualView" class="hidden">
+    <div class="card individual-dashboard-card">
+      <div class="row-between">
+        <div>
+          <div class="section-eyebrow">Home dashboard</div>
+          <h2>Class Dashboard</h2>
+          <div class="small">Today, current-month income, unpaid fees, sessions and upcoming individual classes at a glance.</div>
+        </div>
+        <button id="dashboardAddClassBtn" class="btn primary" type="button">+ Add Class</button>
+      </div>
+      <div id="individualDashboard"></div>
+    </div>
+
     <div class="card individual-hero">
       <div class="row-between">
         <div>
           <div class="section-eyebrow">One-to-one lesson register</div>
           <h2>Individual Class</h2>
-          <div class="small">The default session is 2 hours at Rs. 2,000. Time and fee remain fully editable for each class.</div>
+          <div class="small">The default session is 2 hours at Rs. 2,000. Time, subject, location/mode and fee remain fully editable for each class.</div>
         </div>
         <span class="badge">Flexible fee</span>
       </div>
       <div id="individualQuickSummary" class="summary-grid individual-summary-grid"></div>
     </div>
 
-    <div id="individualFormCard" class="card">
+    <div id="individualFormCard" class="card individual-form-card">
       <div class="row-between">
         <h2 id="individualFormTitle">Add Individual Class</h2>
         <span class="pill">Default: 2 hours · Rs. 2,000</span>
@@ -1450,23 +1780,35 @@ textarea{
         <input id="individualRecordId" type="hidden">
         <div class="grid">
           <div class="c4">
-            <label>Student / client name</label>
-            <input id="individualName" list="individualNameSuggestions" placeholder="Enter name" autocomplete="off" required>
+            <label>Student name</label>
+            <input id="individualName" list="individualNameSuggestions" placeholder="Enter student name" autocomplete="off" required>
             <datalist id="individualNameSuggestions"></datalist>
           </div>
-          <div class="c2">
+          <div class="c4">
+            <label>Subject / Class</label>
+            <input id="individualSubject" list="individualSubjectSuggestions" placeholder="e.g. Biology / Nursing revision">
+            <datalist id="individualSubjectSuggestions"></datalist>
+          </div>
+          <div class="c4">
+            <label>Location / Mode</label>
+            <input id="individualLocation" list="individualLocationSuggestions" placeholder="e.g. Online / Home / Institute">
+            <datalist id="individualLocationSuggestions">
+              <option value="Online"></option><option value="Home"></option><option value="Student's home"></option><option value="Institute"></option>
+            </datalist>
+          </div>
+          <div class="c3">
             <label>Date</label>
             <input id="individualDate" type="date" required>
           </div>
-          <div class="c2">
+          <div class="c3">
             <label>Start time</label>
             <input id="individualStart" type="time" required>
           </div>
-          <div class="c2">
+          <div class="c3">
             <label>End time</label>
             <input id="individualEnd" type="time" required>
           </div>
-          <div class="c2">
+          <div class="c3">
             <label>Fee (Rs.)</label>
             <input id="individualFee" type="number" min="0" step="50" value="2000" required>
           </div>
@@ -1488,24 +1830,55 @@ textarea{
             <label>Tute name / topic (optional)</label>
             <input id="individualTuteName" placeholder="e.g. Unit 04 revision tute">
           </div>
-          <div class="c9">
+          <div class="c8">
             <label>Note (optional)</label>
-            <textarea id="individualNotes" rows="1" placeholder="Topic, location or reminder"></textarea>
+            <textarea id="individualNotes" rows="1" placeholder="Topic, reminder or other details"></textarea>
           </div>
-          <div class="c3" style="display:flex;align-items:end;gap:8px">
+          <div class="c4" style="display:flex;align-items:end;gap:8px">
             <button id="saveIndividualBtn" class="btn primary" type="submit" style="flex:1">Add Class</button>
             <button id="cancelIndividualEditBtn" class="btn hidden" type="button">Cancel</button>
           </div>
+
+          <div id="individualRescheduleInfo" class="c12 reschedule-info hidden"></div>
+
+          <div id="individualRecurrenceFields" class="form-subsection">
+            <div class="form-subsection-title">Recurring class</div>
+            <div class="grid">
+              <div class="c4">
+                <label>Repeat</label>
+                <select id="individualRepeatMode">
+                  <option value="none">Do not repeat</option>
+                  <option value="weekly">Repeat weekly</option>
+                  <option value="selected">Repeat on selected dates</option>
+                </select>
+              </div>
+              <div id="weeklyRepeatBox" class="c4 hidden">
+                <label>Total weekly sessions (including first)</label>
+                <input id="individualRepeatCount" type="number" min="2" max="52" value="4">
+              </div>
+              <div id="selectedRepeatBox" class="c8 hidden">
+                <div class="repeat-date-row">
+                  <div><label>Add another date</label><input id="individualRepeatDatePicker" type="date"></div>
+                  <button id="addRepeatDateBtn" class="btn" type="button">Add Date</button>
+                </div>
+                <div id="repeatDateChips" class="repeat-date-chips"></div>
+              </div>
+            </div>
+          </div>
         </div>
         <div id="individualFormMessage" class="form-message" aria-live="polite"></div>
+        <div id="quickNextClassWrap" class="quick-next-wrap hidden">
+          <div><strong id="quickNextClassText">Add another class</strong><div class="small">Keeps the student, subject, location, fee and session duration.</div></div>
+          <button id="quickNextClassBtn" class="btn success" type="button">Add Next Class</button>
+        </div>
       </form>
     </div>
 
-    <div class="card">
+    <div class="card individual-register-card">
       <div class="row-between">
         <div>
           <h2>Individual Class Register</h2>
-          <div class="small">Filter records, update payment status, edit entries or export them to Excel.</div>
+          <div class="small">Each student appears once. Search by student, subject/class, location, tute, date or note.</div>
         </div>
         <div class="row-actions">
           <button id="individualAllTimeBtn" class="btn" type="button">Show All Time</button>
@@ -1517,9 +1890,13 @@ textarea{
           <label>Month</label>
           <input id="individualMonth" type="month">
         </div>
-        <div class="c6">
-          <label>Search name or note</label>
-          <input id="individualSearch" placeholder="Type a name or note">
+        <div class="c3">
+          <label>Student</label>
+          <select id="individualStudentFilter"><option value="">All students</option></select>
+        </div>
+        <div class="c3">
+          <label>Search all fields</label>
+          <input id="individualSearch" placeholder="Name, subject, tute, date, note...">
         </div>
         <div class="c3">
           <label>Payment</label>
@@ -1530,14 +1907,15 @@ textarea{
           </select>
         </div>
       </div>
+      <div id="individualTuteSearchSummary"></div>
       <div id="individualSessionList" style="margin-top:12px"></div>
     </div>
 
-    <div class="card">
+    <div class="card individual-calendar-card">
       <div class="row-between">
         <div>
           <h2>Individual Monthly Calendar</h2>
-          <div class="small">View recorded individual classes by month and student.</div>
+          <div class="small">Click any date to open all class details and use quick actions without returning to the register.</div>
         </div>
         <span class="badge">Session calendar</span>
       </div>
@@ -1557,10 +1935,21 @@ textarea{
       </div>
       <div id="individualCalendarGrid" class="calendar individual-calendar"></div>
     </div>
+
+    <div class="card individual-yearly-card">
+      <div class="row-between">
+        <div>
+          <h2>Yearly Summary</h2>
+          <div class="small">Individual classes conducted, teaching hours, collected income, outstanding fees and most frequent students.</div>
+        </div>
+        <div style="min-width:150px"><label>Year</label><input id="yearSummaryYear" type="number" min="2020" max="2100"></div>
+      </div>
+      <div id="yearlySummary"></div>
+    </div>
   </section>
 
 <footer class="app-footer">
-    <strong>Crafted with&nbsp;♥&nbsp;by Darrene Barthelot</strong>
+    <strong>Crafted with&nbsp;♥&nbsp;by Darrene Barthelot <br> © SCIKUPPI 2026 </strong>
   </footer>
 </div>
 
@@ -1586,6 +1975,33 @@ textarea{
   </div>
 </div>
 
+<div id="individualDayModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="individualDayModalTitle">
+  <div class="modal-card individual-day-modal-card">
+    <div class="row-between">
+      <div>
+        <div class="section-eyebrow">Individual classes</div>
+        <h2 id="individualDayModalTitle">Class details</h2>
+      </div>
+      <button id="individualDayModalCloseTop" class="btn" type="button" aria-label="Close class details">Close</button>
+    </div>
+    <div id="individualDayModalContent"></div>
+    <div class="modal-actions">
+      <button id="individualDayModalClose" class="btn primary" type="button">Done</button>
+    </div>
+  </div>
+</div>
+
+<div id="studentProfileModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="studentProfileTitle">
+  <div class="modal-card profile-modal-card">
+    <div class="row-between">
+      <div><div class="section-eyebrow">Student history</div><h2 id="studentProfileTitle">Student profile</h2></div>
+      <button id="studentProfileCloseTop" class="btn" type="button">Close</button>
+    </div>
+    <div id="studentProfileContent"></div>
+    <div class="modal-actions"><button id="studentProfileClose" class="btn primary" type="button">Done</button></div>
+  </div>
+</div>
+
 <script>
 const STORAGE_KEY = 'attendance_app_v2';
 const OLD_KEY = 'attendance_app_v1';
@@ -1598,7 +2014,13 @@ const defaultState = {
   tuteNotes:{},
   payments:{},
   individualSessions:[],
-  settings:{editorPasswordHash:''}
+  archivedStudents:{},
+  settings:{
+    editorPasswordHash:'',
+    backupReminderDays:7,
+    lastBackupAt:'',
+    firebaseProjectId:''
+  }
 };
 
 let state = loadState();
@@ -1608,6 +2030,10 @@ let modalMode = null;
 let activeWorkspace = 'institute';
 let activeInstituteView = 'attendance';
 let editingIndividualId = null;
+let reschedulingOriginal = null;
+let selectedRepeatDates = [];
+let lastIndividualTemplate = null;
+let currentProfileName = '';
 
 function clone(o){return JSON.parse(JSON.stringify(o))}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
@@ -1673,6 +2099,72 @@ function durationText(start,end){
   return [h?`${h} hr${h===1?'':'s'}`:'',m?`${m} min`:''].filter(Boolean).join(' ')||'0 min';
 }
 
+
+function normalizeName(name){return String(name||'').trim().toLocaleLowerCase()}
+function addDaysISO(date,days){
+  if(!date)return '';
+  const [y,m,d]=date.split('-').map(Number);
+  const dt=new Date(y,m-1,d);dt.setDate(dt.getDate()+Number(days||0));
+  const off=dt.getTimezoneOffset();return new Date(dt.getTime()-off*60000).toISOString().slice(0,10);
+}
+function timeToMinutes(time){
+  const [h,m]=String(time||'').split(':').map(Number);
+  return Number.isFinite(h)&&Number.isFinite(m)?h*60+m:null;
+}
+function durationMinutes(start,end){
+  const a=timeToMinutes(start),b=timeToMinutes(end);if(a===null||b===null)return 0;
+  let mins=b-a;if(mins<0)mins+=1440;return mins;
+}
+function addMinutesToTime(time,mins){
+  const base=timeToMinutes(time);if(base===null)return '';
+  const total=(base+Number(mins||0)+1440*10)%1440;
+  return `${String(Math.floor(total/60)).padStart(2,'0')}:${String(total%60).padStart(2,'0')}`;
+}
+function sessionTimestamp(session){
+  const date=String(session?.date||''),time=String(session?.startTime||'00:00');
+  const [y,m,d]=date.split('-').map(Number),[h,min]=time.split(':').map(Number);
+  if(![y,m,d,h,min].every(Number.isFinite))return 0;
+  return new Date(y,m-1,d,h,min,0,0).getTime();
+}
+function isStudentArchived(name){return Boolean(state.archivedStudents?.[normalizeName(name)])}
+function setIndividualStudentArchived(name,archived){
+  const key=normalizeName(name);if(!key)return;
+  if(!state.archivedStudents)state.archivedStudents={};
+  if(archived)state.archivedStudents[key]={name:String(name).trim(),archivedAt:new Date().toISOString()};
+  else delete state.archivedStudents[key];
+  saveState();
+}
+function findPotentialDuplicates(name,date,startTime,excludeId=''){
+  const target=timeToMinutes(startTime),key=normalizeName(name);
+  if(target===null)return [];
+  return state.individualSessions.filter(s=>s.id!==excludeId&&normalizeName(s.name)===key&&s.date===date&&Math.abs((timeToMinutes(s.startTime)??9999)-target)<=60);
+}
+function monthsBack(count=12){
+  const out=[],now=new Date();
+  for(let i=count-1;i>=0;i--){
+    const d=new Date(now.getFullYear(),now.getMonth()-i,1);
+    out.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`);
+  }
+  return out;
+}
+function compactMoney(n){
+  const value=Number(n||0);if(value>=1000000)return `Rs. ${(value/1000000).toFixed(1)}M`;
+  if(value>=1000)return `Rs. ${(value/1000).toFixed(value>=10000?0:1)}K`;
+  return money(value);
+}
+function allIndividualNames(){
+  return [...new Set(state.individualSessions.map(s=>String(s.name||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+}
+function backupInfo(){
+  const reminder=Math.max(1,Number(state.settings.backupReminderDays)||7);
+  const hasData=state.classes.length||state.individualSessions.length||Object.keys(state.attendance||{}).length||Object.keys(state.payments||{}).length;
+  if(!hasData)return {due:false,text:'No class data yet. Backup reminders will begin after you add records.',days:0};
+  if(!state.settings.lastBackupAt)return {due:true,text:'No backup has been recorded yet.',days:Infinity};
+  const last=new Date(state.settings.lastBackupAt).getTime();
+  const days=Math.floor((Date.now()-last)/86400000);
+  return {due:days>=reminder,text:`Last backup: ${days===0?'today':days+' day'+(days===1?'':'s')+' ago'}. Reminder: every ${reminder} days.`,days};
+}
+
 function migrate(parsed){
   const individualSource=Array.isArray(parsed.individualSessions)
     ?parsed.individualSessions
@@ -1684,12 +2176,15 @@ function migrate(parsed){
     tutes:parsed.tutes||{},
     tuteNotes:parsed.tuteNotes||{},
     payments:parsed.payments||{},
+    archivedStudents:parsed.archivedStudents&&typeof parsed.archivedStudents==='object'?parsed.archivedStudents:{},
     individualSessions:individualSource.map(item=>{
       const fee=Number(item.fee);
       const startTime=item.startTime||item.time||'';
       return {
         id:item.id||uid(),
         name:String(item.name||''),
+        subject:String(item.subject||item.className||item.subjectClass||''),
+        locationMode:String(item.locationMode||item.location||item.mode||''),
         date:item.date||todayISO(),
         startTime,
         endTime:item.endTime||addHoursToTime(startTime,2),
@@ -1698,17 +2193,23 @@ function migrate(parsed){
         tuteGiven:item.tuteGiven===true||item.tuteGiven==='true'||item.tuteGiven==='yes'||item.tuteGiven==='given',
         tuteName:String(item.tuteName||item.tute||''),
         notes:String(item.notes||''),
+        rescheduleHistory:Array.isArray(item.rescheduleHistory)?item.rescheduleHistory:[],
+        recurringGroupId:String(item.recurringGroupId||''),
         createdAt:item.createdAt||new Date().toISOString(),
         updatedAt:item.updatedAt||item.createdAt||new Date().toISOString()
       };
     }),
-    settings:parsed.settings||{editorPasswordHash:''}
+    settings:{...clone(defaultState.settings),...(parsed.settings||{})}
   };
   out.classes.forEach(c=>{
     if(!Array.isArray(c.students))c.students=[];
+    c.students.forEach(s=>{s.archived=Boolean(s.archived)});
     if(!c.schedule)c.schedule={days:[],start:'',end:''};
   });
-  if(!out.settings.editorPasswordHash)out.settings.editorPasswordHash='';
+  out.settings.editorPasswordHash=out.settings.editorPasswordHash||'';
+  out.settings.backupReminderDays=Math.max(1,Number(out.settings.backupReminderDays)||7);
+  out.settings.lastBackupAt=String(out.settings.lastBackupAt||'');
+  out.settings.firebaseProjectId=String(out.settings.firebaseProjectId||'');
   return out;
 }
 
@@ -1797,11 +2298,12 @@ function refreshCalendarStudents(){
   const cls=getClass(classId);
   const sel=document.getElementById('calStudent');
   const old=sel.value;
-  if(!cls||!cls.students.length){
-    sel.innerHTML='<option value="">No students</option>';return;
+  const activeStudents=cls?.students?.filter(s=>!s.archived)||[];
+  if(!cls||!activeStudents.length){
+    sel.innerHTML='<option value="">No active students</option>';return;
   }
-  sel.innerHTML=cls.students.map(s=>`<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('');
-  if(cls.students.some(s=>s.id===old))sel.value=old;
+  sel.innerHTML=activeStudents.map(s=>`<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('');
+  if(activeStudents.some(s=>s.id===old))sel.value=old;
 }
 
 function renderAttendance(){
@@ -1812,9 +2314,10 @@ function renderAttendance(){
   const box=document.getElementById('studentAttendance');
   const header=document.getElementById('attHeader');
   if(!cls){header.innerHTML='';box.innerHTML='<div class="empty">Add a class in Editor Mode first.</div>';return}
-  header.innerHTML=`<div class="row-between"><div><h2>${escapeHtml(cls.name)} <span class="badge">${cls.type==='paper'?'Paper Class':'Normal Class'}</span></h2><div class="small">${escapeHtml(scheduleText(cls))}</div></div><div class="small">${cls.students.length} student${cls.students.length===1?'':'s'}</div></div>`;
+  const activeStudents=cls.students.filter(s=>!s.archived);
+  header.innerHTML=`<div class="row-between"><div><h2>${escapeHtml(cls.name)} <span class="badge">${cls.type==='paper'?'Paper Class':'Normal Class'}</span></h2><div class="small">${escapeHtml(scheduleText(cls))}</div></div><div class="small">${activeStudents.length} active student${activeStudents.length===1?'':'s'}${cls.students.length!==activeStudents.length?` · ${cls.students.length-activeStudents.length} archived`:''}</div></div>`;
   if(!date){box.innerHTML='<div class="empty">Select a date.</div>';return}
-  const students=cls.students.filter(s=>s.name.toLowerCase().includes(q));
+  const students=activeStudents.filter(s=>s.name.toLowerCase().includes(q));
   const att=getAttendance(classId,date);
   const tutes=getTutes(classId,date);
   const tuteNote=getTuteNote(classId,date);
@@ -1828,7 +2331,7 @@ function renderAttendance(){
       <button class="att-btn absent attendance-choice ${att[s.id]==='A'?'selected':''}" data-student="${s.id}" data-val="A">Absent</button>
       <button class="att-btn tute-btn group-tute ${tuteGiven?'selected':''}" type="button" data-student="${s.id}" aria-pressed="${tuteGiven?'true':'false'}">${tuteGiven?'Tute Given':'Tute'}</button>
     </div>`;
-  }).join(''):'<div class="empty">No matching students.</div>';
+  }).join(''):'<div class="empty">No matching active students.</div>';
   box.innerHTML=studentHtml+`<div class="tute-note-box">
     <label for="groupTuteNote">Tute name / short note for this class date</label>
     <input id="groupTuteNote" value="${escapeHtml(tuteNote)}" placeholder="e.g. Chapter 05 structured questions">
@@ -1931,6 +2434,60 @@ function refreshTuteDistribution(){
   </div>`;
 }
 
+function renderIndividualArchive(){
+  const root=document.getElementById('individualArchiveList');
+  if(!root)return;
+  const q=(document.getElementById('individualArchiveSearch')?.value||'').trim().toLowerCase();
+  const names=allIndividualNames().filter(name=>name.toLowerCase().includes(q));
+  if(!names.length){root.innerHTML='<div class="empty">No individual students found.</div>';return}
+  root.innerHTML=names.map(name=>{
+    const sessions=state.individualSessions.filter(s=>normalizeName(s.name)===normalizeName(name)).sort((a,b)=>sessionTimestamp(b)-sessionTimestamp(a));
+    const archived=isStudentArchived(name),last=sessions[0];
+    return `<div class="archive-row ${archived?'archived':''}">
+      <div><div class="student-name">${escapeHtml(name)} ${archived?'<span class="archive-badge">Archived</span>':''}</div><div class="small">${sessions.length} session${sessions.length===1?'':'s'}${last?` · Last record ${escapeHtml(formatDate(last.date))}`:''}</div></div>
+      <button class="btn ${archived?'success':''} individual-archive-toggle" type="button" data-name="${escapeHtml(name)}">${archived?'Restore':'Archive'}</button>
+    </div>`;
+  }).join('');
+  root.querySelectorAll('.individual-archive-toggle').forEach(btn=>btn.addEventListener('click',()=>{
+    const archived=isStudentArchived(btn.dataset.name);
+    setIndividualStudentArchived(btn.dataset.name,!archived);
+    renderEditor();renderIndividualSessions();
+  }));
+}
+
+function renderBackupSettings(){
+  const days=document.getElementById('backupReminderDays');
+  const status=document.getElementById('backupReminderStatus');
+  const project=document.getElementById('firebaseProjectId');
+  if(days)days.value=String(Math.max(1,Number(state.settings.backupReminderDays)||7));
+  if(project&&document.activeElement!==project)project.value=state.settings.firebaseProjectId||'';
+  if(status){
+    const info=backupInfo();
+    status.innerHTML=`<span class="session-status ${info.due?'unpaid':'paid'}">${info.due?'Backup due':'Backup OK'}</span> <span style="margin-left:6px">${escapeHtml(info.text)}</span>${state.settings.firebaseProjectId?`<div style="margin-top:6px">Firebase project prepared: <strong>${escapeHtml(state.settings.firebaseProjectId)}</strong> · sync not enabled yet.</div>`:''}`;
+  }
+}
+
+function renderIncomeChart(){
+  const root=document.getElementById('incomeChart');
+  const selector=document.getElementById('incomeChartMonths');
+  if(!root||!selector)return;
+  const count=Number(selector.value)||12;
+  const months=monthsBack(count);
+  const data=months.map(month=>{
+    const institute=calculateInstituteIncome(month).collected;
+    const individual=calculateIndividualIncome(month).collected;
+    return {month,institute,individual,combined:institute+individual};
+  });
+  const max=Math.max(1,...data.map(d=>d.combined));
+  const bars=data.map(d=>{
+    const label=new Intl.DateTimeFormat('en-LK',{month:'short'}).format(new Date(Number(d.month.slice(0,4)),Number(d.month.slice(5,7))-1,1));
+    const h=v=>v?Math.max(3,Math.round((v/max)*185)):2;
+    const title=`${monthLabel(d.month)} | Institute ${money(d.institute)} | Individual ${money(d.individual)} | Combined ${money(d.combined)}`;
+    return `<div class="income-month" title="${escapeHtml(title)}"><div class="income-bars"><div class="income-bar institute" style="height:${h(d.institute)}px"></div><div class="income-bar individual" style="height:${h(d.individual)}px"></div><div class="income-bar combined" style="height:${h(d.combined)}px"></div></div><div class="income-month-label">${escapeHtml(label)}<br>${escapeHtml(compactMoney(d.combined))}</div></div>`;
+  }).join('');
+  root.innerHTML=`<div class="income-chart-wrap"><div class="income-chart">${bars}</div></div><div class="chart-legend"><span class="inst">Institute</span><span class="ind">Individual</span><span class="comb">Combined</span></div>`;
+}
+
 function renderEditor(){
   if(!editorUnlocked)return;
   document.getElementById('normalFee').value=state.fees.normal;
@@ -1938,53 +2495,39 @@ function renderEditor(){
   const q=document.getElementById('editorSearch').value.trim().toLowerCase();
   const root=document.getElementById('classEditor');
   refreshTuteDistribution();
-  if(!state.classes.length){root.innerHTML='<div class="empty">No classes added yet.</div>';return}
+  renderIndividualArchive();
+  renderBackupSettings();
+  renderIncomeChart();
+  if(!state.classes.length){root.innerHTML='<div class="empty">No institute classes added yet.</div>';return}
   root.innerHTML=state.classes.map(cls=>{
     const shown=cls.students.filter(s=>s.name.toLowerCase().includes(q));
+    const activeCount=cls.students.filter(s=>!s.archived).length;
     const s=cls.schedule||{days:[],start:'',end:''};
     return `<div class="class-card" data-class-card="${cls.id}">
       <div class="row-between" style="margin-bottom:10px">
-        <div><strong>${escapeHtml(cls.name)}</strong><span class="badge">${cls.type==='paper'?'Paper Class':'Normal Class'}</span><div class="small">${money(classFee(cls))} full monthly fee · ${escapeHtml(scheduleText(cls))}</div></div>
+        <div><strong>${escapeHtml(cls.name)}</strong><span class="badge">${cls.type==='paper'?'Paper Class':'Normal Class'}</span><div class="small">${money(classFee(cls))} full monthly fee · ${escapeHtml(scheduleText(cls))} · ${activeCount} active / ${cls.students.length-activeCount} archived</div></div>
         <button class="btn danger delete-class" data-class="${cls.id}">Delete Class</button>
       </div>
 
       <div class="grid">
-        <div class="c4">
-          <label>Class name</label>
-          <input class="edit-class-name" data-class="${cls.id}" value="${escapeHtml(cls.name)}">
-        </div>
-        <div class="c3">
-          <label>Class type</label>
-          <select class="edit-class-type" data-class="${cls.id}">
-            <option value="normal" ${cls.type==='normal'?'selected':''}>Normal Class</option>
-            <option value="paper" ${cls.type==='paper'?'selected':''}>Paper Class</option>
-          </select>
-        </div>
-        <div class="c2">
-          <label>Start</label>
-          <input class="schedule-start" data-class="${cls.id}" type="time" value="${s.start||''}">
-        </div>
-        <div class="c2">
-          <label>End</label>
-          <input class="schedule-end" data-class="${cls.id}" type="time" value="${s.end||''}">
-        </div>
-        <div class="c12">
-          <label>Class days</label>
-          <div class="days-picker" data-days-for="${cls.id}">${dayCheckboxes(s.days||[])}</div>
-        </div>
+        <div class="c4"><label>Class name</label><input class="edit-class-name" data-class="${cls.id}" value="${escapeHtml(cls.name)}"></div>
+        <div class="c3"><label>Class type</label><select class="edit-class-type" data-class="${cls.id}"><option value="normal" ${cls.type==='normal'?'selected':''}>Normal Class</option><option value="paper" ${cls.type==='paper'?'selected':''}>Paper Class</option></select></div>
+        <div class="c2"><label>Start</label><input class="schedule-start" data-class="${cls.id}" type="time" value="${s.start||''}"></div>
+        <div class="c2"><label>End</label><input class="schedule-end" data-class="${cls.id}" type="time" value="${s.end||''}"></div>
+        <div class="c12"><label>Class days</label><div class="days-picker" data-days-for="${cls.id}">${dayCheckboxes(s.days||[])}</div></div>
         <div class="c12"><button class="btn save-class-settings" data-class="${cls.id}">Save Class & Schedule</button></div>
       </div>
 
       <div class="grid" style="margin-top:12px">
         <div class="c8"><input class="student-name-input" data-class="${cls.id}" placeholder="Student name"></div>
-        <div class="c4"><button class="btn primary add-student" data-class="${cls.id}" style="width:100%">Add Student</button></div>
+        <div class="c4"><button class="btn primary add-student" data-class="${cls.id}" style="width:100%">Add / Restore Student</button></div>
       </div>
 
       <div style="margin-top:10px">
         ${shown.length?shown.map(st=>`<div class="student-row">
-          <div><div class="student-name">${escapeHtml(st.name)}</div><div class="small">${getAllTimeCounts(cls.id,st.id).pct}% overall attendance</div></div>
+          <div><div class="student-name">${escapeHtml(st.name)} ${st.archived?'<span class="archive-badge">Archived</span>':''}</div><div class="small">${getAllTimeCounts(cls.id,st.id).pct}% overall attendance</div></div>
           <span></span>
-          <button class="btn danger delete-student" data-class="${cls.id}" data-student="${st.id}">Remove</button>
+          <button class="btn ${st.archived?'success':''} archive-student" data-class="${cls.id}" data-student="${st.id}">${st.archived?'Restore':'Archive'}</button>
         </div>`).join(''):'<div class="small">No matching students.</div>'}
       </div>
     </div>`;
@@ -1994,16 +2537,17 @@ function renderEditor(){
     const cls=getClass(btn.dataset.class);
     const input=root.querySelector(`.student-name-input[data-class="${btn.dataset.class}"]`);
     const name=input.value.trim();if(!name)return;
-    cls.students.push({id:uid(),name});saveState();refreshAll();
+    const existing=cls.students.find(s=>normalizeName(s.name)===normalizeName(name));
+    if(existing){
+      if(existing.archived){existing.archived=false;existing.name=name;input.value='';saveState();refreshAll();return}
+      return alert('This student is already active in the class.');
+    }
+    cls.students.push({id:uid(),name,archived:false});input.value='';saveState();refreshAll();
   }));
-  root.querySelectorAll('.student-name-input').forEach(input=>input.addEventListener('keydown',e=>{
-    if(e.key==='Enter')root.querySelector(`.add-student[data-class="${input.dataset.class}"]`).click();
-  }));
-  root.querySelectorAll('.delete-student').forEach(btn=>btn.addEventListener('click',()=>{
-    const cls=getClass(btn.dataset.class);if(!confirm('Remove this student?'))return;
-    cls.students=cls.students.filter(s=>s.id!==btn.dataset.student);
-    Object.values(state.tutes).forEach(records=>{if(records&&records[btn.dataset.student])delete records[btn.dataset.student]});
-    saveState();refreshAll();
+  root.querySelectorAll('.student-name-input').forEach(input=>input.addEventListener('keydown',e=>{if(e.key==='Enter')root.querySelector(`.add-student[data-class="${input.dataset.class}"]`).click()}));
+  root.querySelectorAll('.archive-student').forEach(btn=>btn.addEventListener('click',()=>{
+    const cls=getClass(btn.dataset.class),student=cls?.students.find(s=>s.id===btn.dataset.student);if(!student)return;
+    student.archived=!student.archived;saveState();refreshAll();
   }));
   root.querySelectorAll('.delete-class').forEach(btn=>btn.addEventListener('click',()=>{
     if(!confirm('Delete this class, its attendance, and payment records?'))return;
@@ -2016,25 +2560,21 @@ function renderEditor(){
     saveState();refreshAll();
   }));
   root.querySelectorAll('.save-class-settings').forEach(btn=>btn.addEventListener('click',()=>{
-    const id=btn.dataset.class, cls=getClass(id), card=root.querySelector(`[data-class-card="${id}"]`);
+    const id=btn.dataset.class,cls=getClass(id),card=root.querySelector(`[data-class-card="${id}"]`);
     cls.name=card.querySelector('.edit-class-name').value.trim()||cls.name;
     cls.type=card.querySelector('.edit-class-type').value;
-    cls.schedule={
-      days:[...card.querySelectorAll(`[data-days-for="${id}"] input:checked`)].map(x=>x.value),
-      start:card.querySelector('.schedule-start').value,
-      end:card.querySelector('.schedule-end').value
-    };
+    cls.schedule={days:[...card.querySelectorAll(`[data-days-for="${id}"] input:checked`)].map(x=>x.value),start:card.querySelector('.schedule-start').value,end:card.querySelector('.schedule-end').value};
     saveState();refreshAll();alert('Class and schedule saved.');
   }));
 }
 
-
-function individualSessionsFor(month='',search='',status='all'){
-  const q=search.trim().toLowerCase();
+function individualSessionsFor(month='',search='',status='all',studentName=''){
+  const q=search.trim().toLowerCase(),studentKey=normalizeName(studentName);
   return [...state.individualSessions]
     .filter(s=>!month||String(s.date||'').startsWith(month))
     .filter(s=>status==='all'||s.status===status)
-    .filter(s=>!q||`${s.name} ${s.notes||''} ${s.tuteName||''}`.toLowerCase().includes(q))
+    .filter(s=>!studentKey||normalizeName(s.name)===studentKey)
+    .filter(s=>!q||`${s.name} ${s.subject||''} ${s.locationMode||''} ${s.notes||''} ${s.tuteName||''} ${s.date||''} ${formatDate(s.date||'')} ${s.status||''}`.toLowerCase().includes(q))
     .sort((a,b)=>`${a.date||''} ${a.startTime||''}`.localeCompare(`${b.date||''} ${b.startTime||''}`));
 }
 
@@ -2086,14 +2626,28 @@ function calculateInstituteIncome(month=''){
 
 function renderIndividualNameSuggestions(){
   const list=document.getElementById('individualNameSuggestions');
-  if(!list)return;
-  const names=[...new Set(state.individualSessions.map(s=>s.name.trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
-  list.innerHTML=names.map(name=>`<option value="${escapeHtml(name)}"></option>`).join('');
+  const subjectList=document.getElementById('individualSubjectSuggestions');
+  const locationList=document.getElementById('individualLocationSuggestions');
+  const names=allIndividualNames().filter(name=>!isStudentArchived(name));
+  if(list)list.innerHTML=names.map(name=>`<option value="${escapeHtml(name)}"></option>`).join('');
+  if(subjectList){
+    const subjects=[...new Set(state.individualSessions.map(s=>String(s.subject||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+    subjectList.innerHTML=subjects.map(value=>`<option value="${escapeHtml(value)}"></option>`).join('');
+  }
+  if(locationList){
+    const common=['Online','Home',"Student's home",'Institute'];
+    const locations=[...new Set([...common,...state.individualSessions.map(s=>String(s.locationMode||'').trim()).filter(Boolean)])];
+    locationList.innerHTML=locations.map(value=>`<option value="${escapeHtml(value)}"></option>`).join('');
+  }
 }
 
+function individualStudentNames(){return allIndividualNames()}
 
-function individualStudentNames(){
-  return [...new Set(state.individualSessions.map(s=>String(s.name||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+function refreshIndividualRegisterStudentFilter(){
+  const select=document.getElementById('individualStudentFilter');if(!select)return;
+  const old=select.value,names=individualStudentNames();
+  select.innerHTML='<option value="">All students</option>'+names.map(name=>`<option value="${escapeHtml(name)}">${escapeHtml(name)}${isStudentArchived(name)?' [Archived]':''}</option>`).join('');
+  if(names.includes(old))select.value=old;
 }
 
 function refreshIndividualCalendarStudents(preferredName=''){
@@ -2101,103 +2655,145 @@ function refreshIndividualCalendarStudents(preferredName=''){
   if(!select)return;
   const old=preferredName||select.value;
   const names=individualStudentNames();
-  select.innerHTML='<option value="">All students</option>'+names.map(name=>`<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');
-  if(names.includes(old))select.value=old;
-  else select.value='';
+  select.innerHTML='<option value="">All students</option>'+names.map(name=>`<option value="${escapeHtml(name)}">${escapeHtml(name)}${isStudentArchived(name)?' [Archived]':''}</option>`).join('');
+  if(names.includes(old))select.value=old;else select.value='';
+}
+
+function closeIndividualDayModal(){document.getElementById('individualDayModal')?.classList.add('hidden')}
+function closeStudentProfileModal(){document.getElementById('studentProfileModal')?.classList.add('hidden');currentProfileName=''}
+
+function openStudentProfile(name){
+  const modal=document.getElementById('studentProfileModal'),title=document.getElementById('studentProfileTitle'),content=document.getElementById('studentProfileContent');
+  if(!modal||!title||!content)return;
+  currentProfileName=name;
+  const sessions=state.individualSessions.filter(s=>normalizeName(s.name)===normalizeName(name)).sort((a,b)=>sessionTimestamp(b)-sessionTimestamp(a));
+  const total=sessions.length,paid=sessions.filter(s=>s.status==='paid').reduce((sum,s)=>sum+(Number(s.fee)||0),0),booked=sessions.reduce((sum,s)=>sum+(Number(s.fee)||0),0);
+  const tutes=sessions.filter(s=>s.tuteGiven).length,hours=sessions.reduce((sum,s)=>sum+durationMinutes(s.startTime,s.endTime),0)/60;
+  const completed=sessions.filter(s=>s.date<=todayISO()),last=completed[0]||sessions[0];
+  title.textContent=name;
+  const history=sessions.map(s=>`<div class="profile-history-item"><div class="row-between"><div><div class="profile-title">${escapeHtml(formatDate(s.date))} · ${escapeHtml(formatTime(s.startTime))}–${escapeHtml(formatTime(s.endTime))}</div>${s.subject?`<div class="subject-line">${escapeHtml(s.subject)}</div>`:''}${s.locationMode?`<div class="location-line">${escapeHtml(s.locationMode)}</div>`:''}</div><span class="session-status ${s.status}">${s.status==='paid'?'Paid':'Unpaid'}</span></div><div class="small" style="margin-top:6px">${money(s.fee)} · ${s.tuteGiven?'Tute given':'Tute not given'}${s.tuteName?` · ${escapeHtml(s.tuteName)}`:''}</div>${s.notes?`<div class="small" style="margin-top:5px">${escapeHtml(s.notes)}</div>`:''}${s.rescheduleHistory?.length?`<div class="reschedule-history">Rescheduled ${s.rescheduleHistory.length} time${s.rescheduleHistory.length===1?'':'s'}</div>`:''}</div>`).join('');
+  content.innerHTML=`<div class="summary-grid individual-summary-grid"><div class="summary"><div class="k">Sessions</div><div class="v">${total}</div><div class="detail">${hours.toFixed(1)} teaching hours</div></div><div class="summary combined-total"><div class="k">Paid</div><div class="v">${money(paid)}</div><div class="detail">Collected</div></div><div class="summary outstanding-total"><div class="k">Outstanding</div><div class="v">${money(Math.max(0,booked-paid))}</div><div class="detail">Booked ${money(booked)}</div></div><div class="summary"><div class="k">Tutes given</div><div class="v">${tutes}</div><div class="detail">Last class ${last?escapeHtml(formatDate(last.date)):'—'}</div></div></div><div class="small" style="margin-top:10px">Status: <strong>${isStudentArchived(name)?'Archived / inactive':'Active'}</strong></div><div class="profile-history-list">${history||'<div class="empty">No sessions.</div>'}</div>`;
+  modal.classList.remove('hidden');setTimeout(()=>document.getElementById('studentProfileCloseTop')?.focus(),30);
+}
+
+function calendarDaySessions(date){
+  const selectedName=document.getElementById('individualCalStudent')?.value||'';
+  return state.individualSessions.filter(s=>s.date===date&&(!selectedName||normalizeName(s.name)===normalizeName(selectedName))).sort((a,b)=>(a.startTime||'').localeCompare(b.startTime||''));
+}
+
+function openIndividualDayModal(date,daySessions=[]){
+  const modal=document.getElementById('individualDayModal'),title=document.getElementById('individualDayModalTitle'),content=document.getElementById('individualDayModalContent');
+  if(!modal||!title||!content)return;
+  const sessions=[...daySessions].sort((a,b)=>(a.startTime||'').localeCompare(b.startTime||''));
+  title.textContent=formatDate(date);
+  if(!sessions.length){content.innerHTML='<div class="empty">No individual classes are recorded for this date.</div>'}
+  else{
+    content.innerHTML=`<div class="small" style="margin-top:8px">${sessions.length} class${sessions.length===1?'':'es'} recorded on this date.</div><div class="individual-day-list">${sessions.map(session=>`<div class="individual-day-session ${session.status}"><div class="row-between"><div><div class="day-session-name">${escapeHtml(session.name)}</div>${session.subject?`<div class="subject-line">${escapeHtml(session.subject)}</div>`:''}<div class="day-session-time">${escapeHtml(formatTime(session.startTime))}&ndash;${escapeHtml(formatTime(session.endTime))} · ${escapeHtml(durationText(session.startTime,session.endTime))}</div>${session.locationMode?`<div class="location-line">${escapeHtml(session.locationMode)}</div>`:''}</div><span class="session-status ${session.status}">${session.status==='paid'?'Paid':'Unpaid'}</span></div><div class="day-session-details"><span class="pill">${money(session.fee)}</span><span class="pill">${session.tuteGiven?'Tute given':'Tute not given'}</span>${session.tuteName?`<span class="pill">${escapeHtml(session.tuteName)}</span>`:''}</div>${session.notes?`<div class="small" style="margin-top:8px"><strong>Note:</strong> ${escapeHtml(session.notes)}</div>`:''}${session.rescheduleHistory?.length?`<div class="reschedule-history">Rescheduled ${session.rescheduleHistory.length} time${session.rescheduleHistory.length===1?'':'s'}</div>`:''}<div class="row-actions" style="margin-top:10px"><button class="btn day-session-action" data-action="payment" data-id="${session.id}">${session.status==='paid'?'Mark Unpaid':'Mark Paid'}</button><button class="btn tute-btn day-session-action ${session.tuteGiven?'selected':''}" data-action="tute" data-id="${session.id}">${session.tuteGiven?'Tute Given':'Tute Not given'}</button><button class="btn day-session-action" data-action="edit" data-id="${session.id}">Edit</button><button class="btn day-session-action" data-action="reschedule" data-id="${session.id}">Reschedule</button><button class="btn danger day-session-action" data-action="delete" data-id="${session.id}">Delete</button></div></div>`).join('')}</div>`;
+    content.querySelectorAll('.day-session-action').forEach(btn=>btn.addEventListener('click',()=>{
+      const session=state.individualSessions.find(s=>s.id===btn.dataset.id);if(!session)return;
+      if(btn.dataset.action==='edit'){closeIndividualDayModal();startIndividualEdit(session.id);return}
+      if(btn.dataset.action==='reschedule'){closeIndividualDayModal();startIndividualReschedule(session.id);return}
+      if(btn.dataset.action==='delete'){
+        if(!confirm(`Delete the individual class for ${session.name}?`))return;
+        state.individualSessions=state.individualSessions.filter(s=>s.id!==session.id);
+      }else if(btn.dataset.action==='payment')session.status=session.status==='paid'?'unpaid':'paid';
+      else if(btn.dataset.action==='tute')session.tuteGiven=!session.tuteGiven;
+      session.updatedAt=new Date().toISOString();saveState();renderIndividualSessions();if(editorUnlocked)renderIncomeOverview();openIndividualDayModal(date,calendarDaySessions(date));
+    }));
+  }
+  modal.classList.remove('hidden');setTimeout(()=>document.getElementById('individualDayModalCloseTop')?.focus(),30);
 }
 
 function renderIndividualCalendar(){
-  const studentSelect=document.getElementById('individualCalStudent');
-  const monthInput=document.getElementById('individualCalMonth');
-  const root=document.getElementById('individualCalendarGrid');
-  const summary=document.getElementById('individualCalendarSummary');
+  const studentSelect=document.getElementById('individualCalStudent'),monthInput=document.getElementById('individualCalMonth'),root=document.getElementById('individualCalendarGrid'),summary=document.getElementById('individualCalendarSummary');
   if(!studentSelect||!monthInput||!root||!summary)return;
-  const selectedName=studentSelect.value;
-  const month=monthInput.value;
+  const selectedName=studentSelect.value,month=monthInput.value;
   if(!month){summary.innerHTML='';root.innerHTML='<div class="empty" style="grid-column:1/-1">Select a month.</div>';return}
-  const sessions=[...state.individualSessions]
-    .filter(s=>String(s.date||'').startsWith(month))
-    .filter(s=>!selectedName||s.name===selectedName)
-    .sort((a,b)=>`${a.date||''} ${a.startTime||''}`.localeCompare(`${b.date||''} ${b.startTime||''}`));
-  const collected=sessions.filter(s=>s.status==='paid').reduce((sum,s)=>sum+(Number(s.fee)||0),0);
-  const tuteCount=sessions.filter(s=>s.tuteGiven).length;
-  summary.innerHTML=`<div class="row-between" style="margin-bottom:12px"><div><h2>${escapeHtml(selectedName||'All individual students')}</h2><div class="small">${escapeHtml(monthLabel(month))}</div></div><div><span class="pill">${sessions.length} session${sessions.length===1?'':'s'}</span> <span class="pill">${money(collected)} collected</span> <span class="pill">${tuteCount} tute${tuteCount===1?'':'s'} given</span></div></div>`;
-  const [y,m]=month.split('-').map(Number),first=new Date(y,m-1,1),last=new Date(y,m,0),start=first.getDay();
-  const byDate={};
+  const sessions=[...state.individualSessions].filter(s=>String(s.date||'').startsWith(month)).filter(s=>!selectedName||normalizeName(s.name)===normalizeName(selectedName)).sort((a,b)=>`${a.date||''} ${a.startTime||''}`.localeCompare(`${b.date||''} ${b.startTime||''}`));
+  const collected=sessions.filter(s=>s.status==='paid').reduce((sum,s)=>sum+(Number(s.fee)||0),0),tuteCount=sessions.filter(s=>s.tuteGiven).length;
+  summary.innerHTML=`<div class="row-between" style="margin-bottom:12px"><div><h2>${escapeHtml(selectedName||'All individual students')}</h2><div class="small">${escapeHtml(monthLabel(month))} · Click a date for full details and actions</div></div><div><span class="pill">${sessions.length} session${sessions.length===1?'':'s'}</span> <span class="pill">${money(collected)} collected</span> <span class="pill">${tuteCount} tute${tuteCount===1?'':'s'} given</span></div></div>`;
+  const [y,m]=month.split('-').map(Number),first=new Date(y,m-1,1),last=new Date(y,m,0),start=first.getDay(),byDate={};
   sessions.forEach(session=>{(byDate[session.date]||(byDate[session.date]=[])).push(session)});
-  let cells='';
-  for(let i=0;i<start;i++)cells+='<div class="day muted"></div>';
+  let cells='';for(let i=0;i<start;i++)cells+='<div class="day muted"></div>';
   for(let d=1;d<=last.getDate();d++){
-    const date=`${month}-${String(d).padStart(2,'0')}`;
-    const daySessions=byDate[date]||[];
-    const chips=daySessions.map(session=>{
-      const title=[session.name,`${formatTime(session.startTime)}-${formatTime(session.endTime)}`,session.status==='paid'?'Paid':'Unpaid',session.tuteGiven?'Tute given':'Tute not given',session.tuteName||''].filter(Boolean).join(' | ');
-      return `<div class="session-chip ${session.status}" title="${escapeHtml(title)}"><strong>${escapeHtml(formatTime(session.startTime))}</strong>${selectedName?'':`<span>${escapeHtml(session.name)}</span>`}<span>${session.status==='paid'?'Paid':'Unpaid'}${session.tuteGiven?' &middot; Tute':''}</span>${session.tuteName?`<span class="tute-calendar-note">${escapeHtml(session.tuteName)}</span>`:''}</div>`;
-    }).join('');
-    cells+=`<div class="day ${daySessions.length?'has-session':''}"><div class="num">${d}</div>${chips}</div>`;
+    const date=`${month}-${String(d).padStart(2,'0')}`,daySessions=byDate[date]||[];
+    const chips=daySessions.map(session=>{const title=[session.name,session.subject,session.locationMode,`${formatTime(session.startTime)}-${formatTime(session.endTime)}`,session.status==='paid'?'Paid':'Unpaid',session.tuteName].filter(Boolean).join(' | ');return `<div class="session-chip ${session.status}" title="${escapeHtml(title)}"><strong>${escapeHtml(formatTime(session.startTime))}${session.subject?` · ${escapeHtml(session.subject)}`:''}</strong>${selectedName?'':`<span>${escapeHtml(session.name)}</span>`}<span>${session.status==='paid'?'Paid':'Unpaid'}${session.tuteGiven?' · Tute':''}</span>${session.locationMode?`<span>${escapeHtml(session.locationMode)}</span>`:''}</div>`}).join('');
+    cells+=`<div class="day individual-calendar-day ${daySessions.length?'has-session':''}" role="button" tabindex="0" data-date="${date}" aria-label="${escapeHtml(formatDate(date))}: ${daySessions.length} class${daySessions.length===1?'':'es'}"><div><span class="num">${d}</span>${daySessions.length?`<span class="day-count">${daySessions.length}</span>`:''}</div>${chips}</div>`;
   }
   root.innerHTML=cells;
+  root.querySelectorAll('.individual-calendar-day').forEach(day=>{const show=()=>openIndividualDayModal(day.dataset.date,byDate[day.dataset.date]||[]);day.addEventListener('click',show);day.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();show()}})});
+}
+
+function renderIndividualDashboard(){
+  const root=document.getElementById('individualDashboard');if(!root)return;
+  const month=currentMonth(),today=todayISO(),totals=calculateIndividualIncome(month),todaySessions=state.individualSessions.filter(s=>s.date===today).sort((a,b)=>(a.startTime||'').localeCompare(b.startTime||''));
+  const now=Date.now(),upcoming=state.individualSessions.filter(s=>sessionTimestamp(s)>=now).sort((a,b)=>sessionTimestamp(a)-sessionTimestamp(b)).slice(0,6);
+  const todayName=weekdayName(new Date());
+  const instituteToday=state.classes.filter(cls=>(cls.schedule?.days||[]).includes(todayName));
+  const individualTodayHtml=todaySessions.length?todaySessions.map(s=>`<div class="dashboard-item"><div class="title">${escapeHtml(s.name)}${s.subject?` · ${escapeHtml(s.subject)}`:''}</div><div class="meta">${escapeHtml(formatTime(s.startTime))}–${escapeHtml(formatTime(s.endTime))}${s.locationMode?` · ${escapeHtml(s.locationMode)}`:''} · ${s.status==='paid'?'Paid':'Unpaid'}</div></div>`).join(''):'<div class="small">No individual classes today.</div>';
+  const instituteHtml=instituteToday.length?instituteToday.map(cls=>`<div class="dashboard-item"><div class="title">${escapeHtml(cls.name)}</div><div class="meta">${escapeHtml(formatTime(cls.schedule?.start))}–${escapeHtml(formatTime(cls.schedule?.end))} · ${cls.students.filter(s=>!s.archived).length} active students</div></div>`).join(''):'<div class="small">No institute classes scheduled today.</div>';
+  const upcomingHtml=upcoming.length?upcoming.map(s=>`<div class="dashboard-item"><div class="title">${escapeHtml(formatDate(s.date))} · ${escapeHtml(s.name)}</div><div class="meta">${escapeHtml(formatTime(s.startTime))}${s.subject?` · ${escapeHtml(s.subject)}`:''}${s.locationMode?` · ${escapeHtml(s.locationMode)}`:''}</div></div>`).join(''):'<div class="small">No upcoming individual classes recorded.</div>';
+  const backup=backupInfo();
+  root.innerHTML=`<div class="dashboard-metrics"><div class="summary"><div class="k">Today's classes</div><div class="v">${todaySessions.length+instituteToday.length}</div><div class="detail">${todaySessions.length} individual · ${instituteToday.length} institute</div></div><div class="summary combined-total"><div class="k">This month income</div><div class="v">${money(totals.collected)}</div><div class="detail">Individual collected</div></div><div class="summary outstanding-total"><div class="k">Unpaid</div><div class="v">${money(totals.outstanding)}</div><div class="detail">Individual outstanding</div></div><div class="summary"><div class="k">Sessions</div><div class="v">${totals.count}</div><div class="detail">${escapeHtml(monthLabel(month))}</div></div></div><div class="dashboard-columns"><div><h3>Today's Classes</h3><div class="dashboard-list">${individualTodayHtml}</div><h3 style="margin-top:12px">Institute Schedule</h3><div class="dashboard-list">${instituteHtml}</div></div><div><h3>Upcoming Individual Classes</h3><div class="dashboard-list">${upcomingHtml}</div></div></div><div class="dashboard-backup ${backup.due?'':'ok'}"><div class="row-between"><span>${escapeHtml(backup.text)}</span>${backup.due?'<button class="btn dashboard-backup-now" type="button">Backup Now</button>':''}</div></div>`;
+  root.querySelector('.dashboard-backup-now')?.addEventListener('click',downloadBackup);
+}
+
+function renderYearlySummary(){
+  const root=document.getElementById('yearlySummary'),input=document.getElementById('yearSummaryYear');if(!root||!input)return;
+  const year=String(input.value||new Date().getFullYear());
+  const sessions=state.individualSessions.filter(s=>String(s.date||'').startsWith(year+'-'));
+  const conducted=sessions.filter(s=>s.date<=todayISO()),mins=conducted.reduce((sum,s)=>sum+durationMinutes(s.startTime,s.endTime),0);
+  const booked=sessions.reduce((sum,s)=>sum+(Number(s.fee)||0),0),collected=sessions.filter(s=>s.status==='paid').reduce((sum,s)=>sum+(Number(s.fee)||0),0);
+  const instituteIncome=Array.from({length:12},(_,i)=>calculateInstituteIncome(`${year}-${String(i+1).padStart(2,'0')}`).collected).reduce((a,b)=>a+b,0);
+  const counts=new Map();conducted.forEach(s=>{const key=normalizeName(s.name);if(!counts.has(key))counts.set(key,{name:s.name,count:0});counts.get(key).count++});
+  const top=[...counts.values()].sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name)).slice(0,5);
+  root.innerHTML=`<div class="summary-grid individual-summary-grid"><div class="summary"><div class="k">Classes conducted</div><div class="v">${conducted.length}</div><div class="detail">Through today · ${sessions.length-conducted.length} future/planned</div></div><div class="summary"><div class="k">Teaching hours</div><div class="v">${(mins/60).toFixed(1)}</div><div class="detail">Individual sessions</div></div><div class="summary combined-total"><div class="k">Individual income</div><div class="v">${money(collected)}</div><div class="detail">Combined with institute: ${money(collected+instituteIncome)}</div></div><div class="summary outstanding-total"><div class="k">Outstanding</div><div class="v">${money(Math.max(0,booked-collected))}</div><div class="detail">Individual year records</div></div></div><h3 style="margin-top:14px">Most Frequent Students</h3><div class="yearly-top-students">${top.length?top.map((item,i)=>`<div class="yearly-student"><span>${i+1}. ${escapeHtml(item.name)}</span><strong>${item.count} class${item.count===1?'':'es'}</strong></div>`).join(''):'<div class="small">No completed individual classes for ${escapeHtml(year)}.</div>'}</div>`;
+}
+
+function renderTuteSearchSummary(search,month,studentName){
+  const root=document.getElementById('individualTuteSearchSummary');if(!root)return;
+  const q=String(search||'').trim().toLowerCase();if(!q){root.innerHTML='';return}
+  const allMatches=state.individualSessions.filter(s=>String(s.tuteName||'').toLowerCase().includes(q));
+  if(!allMatches.length){root.innerHTML='';return}
+  const filtered=allMatches.filter(s=>(!month||s.date.startsWith(month))&&(!studentName||normalizeName(s.name)===normalizeName(studentName)));
+  root.innerHTML=`<div class="tute-search-summary"><strong>Tute search:</strong> “${escapeHtml(search.trim())}” · <strong>${filtered.filter(s=>s.tuteGiven).length}</strong> given in the selected view / ${filtered.length} matching record${filtered.length===1?'':'s'} · <strong>${allMatches.filter(s=>s.tuteGiven).length}</strong> given all time.</div>`;
+}
+
+function markStudentSessionsPaid(name,mode,month=''){
+  let sessions=state.individualSessions.filter(s=>normalizeName(s.name)===normalizeName(name));
+  if(mode==='month')sessions=sessions.filter(s=>s.date.startsWith(month));
+  else sessions=sessions.sort((a,b)=>sessionTimestamp(b)-sessionTimestamp(a)).slice(0,4);
+  if(!sessions.length)return alert('No matching sessions found.');
+  const label=mode==='month'?`all ${sessions.length} session${sessions.length===1?'':'s'} for ${monthLabel(month)}`:`the last ${sessions.length} session${sessions.length===1?'':'s'}`;
+  if(!confirm(`Mark ${label} for ${name} as paid?`))return;
+  const now=new Date().toISOString();sessions.forEach(s=>{s.status='paid';s.updatedAt=now});saveState();renderIndividualSessions();if(editorUnlocked)renderIncomeOverview();
 }
 
 function renderIndividualSessions(){
-  const root=document.getElementById('individualSessionList');
-  const summaryRoot=document.getElementById('individualQuickSummary');
-  if(!root||!summaryRoot)return;
-  const month=document.getElementById('individualMonth').value;
-  const search=document.getElementById('individualSearch').value;
-  const status=document.getElementById('individualStatusFilter').value;
-  const sessions=individualSessionsFor(month,search,status);
-  const totals=calculateIndividualIncome(month);
-  const period=monthLabel(month);
-  summaryRoot.innerHTML=`
-    <div class="summary"><div class="k">Sessions</div><div class="v">${totals.count}</div><div class="detail">${escapeHtml(period)}</div></div>
-    <div class="summary individual-total"><div class="k">Booked fees</div><div class="v">${money(totals.expected)}</div><div class="detail">All recorded sessions</div></div>
-    <div class="summary combined-total"><div class="k">Collected</div><div class="v">${money(totals.collected)}</div><div class="detail">${totals.paidCount} marked paid</div></div>
-    <div class="summary outstanding-total"><div class="k">Outstanding</div><div class="v">${money(totals.outstanding)}</div><div class="detail">Not yet paid</div></div>`;
-  renderIndividualNameSuggestions();
-  refreshIndividualCalendarStudents();
-  renderIndividualCalendar();
-  if(!sessions.length){
-    root.innerHTML=`<div class="empty">No individual classes found for ${escapeHtml(period.toLowerCase())}.</div>`;
-    return;
-  }
-  const rows=sessions.map(session=>`<tr>
-    <td data-label="Date"><strong>${escapeHtml(formatDate(session.date))}</strong></td>
-    <td data-label="Name"><div class="student-name">${escapeHtml(session.name)}</div>${session.notes?`<div class="small session-note">${escapeHtml(session.notes)}</div>`:''}${session.tuteName?`<div class="small tute-note-inline">Tute: ${escapeHtml(session.tuteName)}</div>`:''}</td>
-    <td data-label="Time">${escapeHtml(formatTime(session.startTime))}&ndash;${escapeHtml(formatTime(session.endTime))}<div class="duration-pill">${escapeHtml(durationText(session.startTime,session.endTime))}</div></td>
-    <td data-label="Fee" class="money">${money(session.fee)}</td>
-    <td data-label="Status"><span class="session-status ${session.status}">${session.status==='paid'?'Paid':'Unpaid'}</span></td>
-    <td data-label="Tute"><button class="btn tute-btn individual-tute ${session.tuteGiven?'selected':''}" type="button" data-id="${session.id}" aria-pressed="${session.tuteGiven?'true':'false'}">${session.tuteGiven?'Given':'Not given'}</button></td>
-    <td data-label="Actions">
-      <div class="row-actions">
-        <button class="btn individual-payment ${session.status==='paid'?'paid':''}" type="button" data-id="${session.id}" data-status="${session.status}">${session.status==='paid'?'Mark Unpaid':'Mark Paid'}</button>
-        <button class="btn individual-edit" type="button" data-id="${session.id}">Edit</button>
-        <button class="btn danger individual-delete" type="button" data-id="${session.id}">Delete</button>
-      </div>
-    </td>
-  </tr>`).join('');
-  root.innerHTML=`<div class="small" style="margin-bottom:8px">Showing ${sessions.length} record${sessions.length===1?'':'s'} &middot; ${escapeHtml(period)}</div>
-    <div style="overflow:auto"><table><thead><tr><th>Date</th><th>Name</th><th>Time</th><th>Fee</th><th>Status</th><th>Tute</th><th>Actions</th></tr></thead><tbody>${rows}</tbody></table></div>`;
-  root.querySelectorAll('.individual-payment').forEach(btn=>btn.addEventListener('click',()=>{
-    const session=state.individualSessions.find(s=>s.id===btn.dataset.id);if(!session)return;
-    session.status=btn.dataset.status==='paid'?'unpaid':'paid';
-    session.updatedAt=new Date().toISOString();
-    saveState();renderIndividualSessions();if(editorUnlocked)renderIncomeOverview();
-  }));
-  root.querySelectorAll('.individual-tute').forEach(btn=>btn.addEventListener('click',()=>{
-    const session=state.individualSessions.find(s=>s.id===btn.dataset.id);if(!session)return;
-    session.tuteGiven=!session.tuteGiven;
-    session.updatedAt=new Date().toISOString();
-    saveState();renderIndividualSessions();
-  }));
+  const root=document.getElementById('individualSessionList'),summaryRoot=document.getElementById('individualQuickSummary');if(!root||!summaryRoot)return;
+  refreshIndividualRegisterStudentFilter();
+  const month=document.getElementById('individualMonth').value,search=document.getElementById('individualSearch').value,status=document.getElementById('individualStatusFilter').value,studentFilter=document.getElementById('individualStudentFilter').value;
+  const sessions=individualSessionsFor(month,search,status,studentFilter),totals=calculateIndividualIncome(month),period=monthLabel(month);
+  summaryRoot.innerHTML=`<div class="summary"><div class="k">Sessions</div><div class="v">${totals.count}</div><div class="detail">${escapeHtml(period)}</div></div><div class="summary individual-total"><div class="k">Booked fees</div><div class="v">${money(totals.expected)}</div><div class="detail">All recorded sessions</div></div><div class="summary combined-total"><div class="k">Collected</div><div class="v">${money(totals.collected)}</div><div class="detail">${totals.paidCount} marked paid</div></div><div class="summary outstanding-total"><div class="k">Outstanding</div><div class="v">${money(totals.outstanding)}</div><div class="detail">Not yet paid</div></div>`;
+  renderIndividualNameSuggestions();refreshIndividualCalendarStudents();renderIndividualCalendar();renderIndividualDashboard();renderYearlySummary();renderTuteSearchSummary(search,month,studentFilter);renderQuickNextButton();
+  if(!sessions.length){root.innerHTML=`<div class="empty">No individual classes found for ${escapeHtml(period.toLowerCase())}.</div>`;return}
+  const grouped=new Map();sessions.forEach(session=>{const displayName=String(session.name||'').trim()||'Unnamed',key=normalizeName(displayName);if(!grouped.has(key))grouped.set(key,{name:displayName,sessions:[]});grouped.get(key).sessions.push(session)});
+  const groups=[...grouped.values()].sort((a,b)=>a.name.localeCompare(b.name));
+  const rows=groups.map(group=>{
+    group.sessions.sort((a,b)=>`${a.date||''} ${a.startTime||''}`.localeCompare(`${b.date||''} ${b.startTime||''}`));
+    const booked=group.sessions.reduce((sum,s)=>sum+(Number(s.fee)||0),0),collected=group.sessions.filter(s=>s.status==='paid').reduce((sum,s)=>sum+(Number(s.fee)||0),0),outstanding=Math.max(0,booked-collected);
+    const sessionItems=group.sessions.map(session=>{const lastMove=session.rescheduleHistory?.[session.rescheduleHistory.length-1];return `<div class="individual-session-item"><div class="individual-session-top"><div><div class="individual-session-date">${escapeHtml(formatDate(session.date))}</div><div class="individual-session-time">${escapeHtml(formatTime(session.startTime))}&ndash;${escapeHtml(formatTime(session.endTime))} · ${escapeHtml(durationText(session.startTime,session.endTime))}</div>${session.subject?`<div class="subject-line">${escapeHtml(session.subject)}</div>`:''}${session.locationMode?`<div class="location-line">${escapeHtml(session.locationMode)}</div>`:''}</div><div class="individual-session-meta"><span class="pill money">${money(session.fee)}</span><span class="session-status ${session.status}">${session.status==='paid'?'Paid':'Unpaid'}</span></div></div>${(session.notes||session.tuteName||lastMove)?`<div class="individual-session-notes">${session.tuteName?`<div class="small tute-note-inline">Tute: ${escapeHtml(session.tuteName)} · ${session.tuteGiven?'Given':'Not given'}</div>`:''}${session.notes?`<div class="small session-note">${escapeHtml(session.notes)}</div>`:''}${lastMove?`<div class="reschedule-history">Rescheduled from ${escapeHtml(formatDate(lastMove.fromDate))} ${escapeHtml(formatTime(lastMove.fromStart))}</div>`:''}</div>`:''}<div class="row-actions individual-session-actions"><button class="btn tute-btn individual-tute ${session.tuteGiven?'selected':''}" type="button" data-id="${session.id}">${session.tuteGiven?'Tute Given':'Tute Not given'}</button><button class="btn individual-payment ${session.status==='paid'?'paid':''}" type="button" data-id="${session.id}" data-status="${session.status}">${session.status==='paid'?'Mark Unpaid':'Mark Paid'}</button><button class="btn individual-reschedule" type="button" data-id="${session.id}">Reschedule</button><button class="btn individual-edit" type="button" data-id="${session.id}">Edit</button><button class="btn danger individual-delete" type="button" data-id="${session.id}">Delete</button></div></div>`}).join('');
+    return `<tr><td data-label="Name" class="individual-name-cell"><div class="student-name">${escapeHtml(group.name)} ${isStudentArchived(group.name)?'<span class="archive-badge">Archived</span>':''}</div><div class="small">${group.sessions.length} class${group.sessions.length===1?'':'es'} ${month?'this month':'shown'}</div><div class="person-actions"><button class="btn individual-profile" type="button" data-name="${escapeHtml(group.name)}">Profile / History</button><button class="btn mark-last-four-paid" type="button" data-name="${escapeHtml(group.name)}">Mark Last 4 Paid</button>${month?`<button class="btn mark-month-paid" type="button" data-name="${escapeHtml(group.name)}">Mark Month Paid</button>`:''}</div></td><td data-label="Classes"><div class="individual-session-stack">${sessionItems}</div></td><td data-label="Totals"><div class="individual-person-summary"><div class="mini-total"><span>Booked</span><strong>${money(booked)}</strong></div><div class="mini-total"><span>Collected</span><strong>${money(collected)}</strong></div><div class="mini-total"><span>Outstanding</span><strong>${money(outstanding)}</strong></div></div></td></tr>`;
+  }).join('');
+  root.innerHTML=`<div class="small" style="margin-bottom:8px">Showing ${groups.length} student${groups.length===1?'':'s'} · ${sessions.length} class${sessions.length===1?'':'es'} · ${escapeHtml(period)}</div><div style="overflow:auto"><table class="individual-grouped-table"><thead><tr><th>Student</th><th>Classes</th><th>Totals</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  root.querySelectorAll('.individual-payment').forEach(btn=>btn.addEventListener('click',()=>{const session=state.individualSessions.find(s=>s.id===btn.dataset.id);if(!session)return;session.status=btn.dataset.status==='paid'?'unpaid':'paid';session.updatedAt=new Date().toISOString();saveState();renderIndividualSessions();if(editorUnlocked)renderIncomeOverview()}));
+  root.querySelectorAll('.individual-tute').forEach(btn=>btn.addEventListener('click',()=>{const session=state.individualSessions.find(s=>s.id===btn.dataset.id);if(!session)return;session.tuteGiven=!session.tuteGiven;session.updatedAt=new Date().toISOString();saveState();renderIndividualSessions()}));
   root.querySelectorAll('.individual-edit').forEach(btn=>btn.addEventListener('click',()=>startIndividualEdit(btn.dataset.id)));
-  root.querySelectorAll('.individual-delete').forEach(btn=>btn.addEventListener('click',()=>{
-    const session=state.individualSessions.find(s=>s.id===btn.dataset.id);if(!session)return;
-    if(!confirm(`Delete the individual class for ${session.name}?`))return;
-    state.individualSessions=state.individualSessions.filter(s=>s.id!==btn.dataset.id);
-    if(editingIndividualId===btn.dataset.id)resetIndividualForm();
-    saveState();renderIndividualSessions();if(editorUnlocked)renderIncomeOverview();
-  }));
+  root.querySelectorAll('.individual-reschedule').forEach(btn=>btn.addEventListener('click',()=>startIndividualReschedule(btn.dataset.id)));
+  root.querySelectorAll('.individual-delete').forEach(btn=>btn.addEventListener('click',()=>{const session=state.individualSessions.find(s=>s.id===btn.dataset.id);if(!session)return;if(!confirm(`Delete the individual class for ${session.name}?`))return;state.individualSessions=state.individualSessions.filter(s=>s.id!==btn.dataset.id);if(editingIndividualId===btn.dataset.id)resetIndividualForm();saveState();renderIndividualSessions();if(editorUnlocked)renderIncomeOverview()}));
+  root.querySelectorAll('.individual-profile').forEach(btn=>btn.addEventListener('click',()=>openStudentProfile(btn.dataset.name)));
+  root.querySelectorAll('.mark-last-four-paid').forEach(btn=>btn.addEventListener('click',()=>markStudentSessionsPaid(btn.dataset.name,'last4')));
+  root.querySelectorAll('.mark-month-paid').forEach(btn=>btn.addEventListener('click',()=>markStudentSessionsPaid(btn.dataset.name,'month',month)));
 }
 
 function showIndividualFormMessage(message){
@@ -2208,33 +2804,79 @@ function showIndividualFormMessage(message){
   showIndividualFormMessage.timer=setTimeout(()=>{el.textContent=''},2600);
 }
 
+function updateRecurrenceUI(){
+  const fields=document.getElementById('individualRecurrenceFields'),weekly=document.getElementById('weeklyRepeatBox'),selected=document.getElementById('selectedRepeatBox'),mode=document.getElementById('individualRepeatMode')?.value||'none';
+  if(!fields)return;
+  const editing=Boolean(editingIndividualId);
+  fields.classList.toggle('hidden',editing);
+  if(editing)return;
+  weekly?.classList.toggle('hidden',mode!=='weekly');selected?.classList.toggle('hidden',mode!=='selected');
+}
+
+function renderRepeatDateChips(){
+  const root=document.getElementById('repeatDateChips');if(!root)return;
+  selectedRepeatDates=[...new Set(selectedRepeatDates.filter(Boolean))].sort();
+  root.innerHTML=selectedRepeatDates.length?selectedRepeatDates.map(date=>`<span class="repeat-date-chip">${escapeHtml(formatDate(date))}<button type="button" class="remove-repeat-date" data-date="${date}" aria-label="Remove ${escapeHtml(formatDate(date))}">×</button></span>`).join(''):'<span class="small">No additional dates selected.</span>';
+  root.querySelectorAll('.remove-repeat-date').forEach(btn=>btn.addEventListener('click',()=>{selectedRepeatDates=selectedRepeatDates.filter(d=>d!==btn.dataset.date);renderRepeatDateChips()}));
+}
+
+function getRequestedSessionDates(baseDate){
+  if(editingIndividualId)return [baseDate];
+  const mode=document.getElementById('individualRepeatMode')?.value||'none';
+  if(mode==='weekly'){
+    const count=Math.min(52,Math.max(2,Number(document.getElementById('individualRepeatCount')?.value)||4));
+    return Array.from({length:count},(_,i)=>addDaysISO(baseDate,i*7));
+  }
+  if(mode==='selected')return [...new Set([baseDate,...selectedRepeatDates])].filter(Boolean).sort();
+  return [baseDate];
+}
+
+function setLastIndividualTemplate(session){
+  if(!session)return;
+  lastIndividualTemplate={name:session.name,subject:session.subject||'',locationMode:session.locationMode||'',fee:Number(session.fee)||0,status:session.status,tuteGiven:Boolean(session.tuteGiven),tuteName:session.tuteName||'',notes:session.notes||'',duration:durationMinutes(session.startTime,session.endTime)||120,startTime:session.startTime||'',nextDate:addDaysISO(session.date,7)};
+}
+
+function renderQuickNextButton(){
+  const wrap=document.getElementById('quickNextClassWrap'),text=document.getElementById('quickNextClassText');if(!wrap)return;
+  const show=Boolean(lastIndividualTemplate)&&!editingIndividualId;
+  wrap.classList.toggle('hidden',!show);
+  if(show&&text)text.textContent=`Add next class for ${lastIndividualTemplate.name}`;
+}
+
 function resetIndividualForm(){
-  editingIndividualId=null;
+  editingIndividualId=null;reschedulingOriginal=null;selectedRepeatDates=[];
   document.getElementById('individualRecordId').value='';
   document.getElementById('individualName').value='';
+  document.getElementById('individualSubject').value='';
+  document.getElementById('individualLocation').value='';
   document.getElementById('individualDate').value=todayISO();
   document.getElementById('individualStart').value='';
-  const end=document.getElementById('individualEnd');
-  end.value='';end.dataset.auto='true';
+  const end=document.getElementById('individualEnd');end.value='';end.dataset.auto='true';delete end.dataset.duration;
   document.getElementById('individualFee').value='2000';
   document.getElementById('individualStatus').value='paid';
   document.getElementById('individualTuteGiven').value='no';
   document.getElementById('individualTuteName').value='';
   document.getElementById('individualNotes').value='';
+  document.getElementById('individualRepeatMode').value='none';
+  document.getElementById('individualRepeatCount').value='4';
+  document.getElementById('individualRepeatDatePicker').value='';
   document.getElementById('individualFormTitle').textContent='Add Individual Class';
   document.getElementById('saveIndividualBtn').textContent='Add Class';
   document.getElementById('cancelIndividualEditBtn').classList.add('hidden');
+  const rescheduleBox=document.getElementById('individualRescheduleInfo');rescheduleBox.classList.add('hidden');rescheduleBox.innerHTML='';
+  renderRepeatDateChips();updateRecurrenceUI();renderQuickNextButton();
 }
 
 function startIndividualEdit(id){
   const session=state.individualSessions.find(s=>s.id===id);if(!session)return;
-  editingIndividualId=id;
+  editingIndividualId=id;reschedulingOriginal=null;selectedRepeatDates=[];
   document.getElementById('individualRecordId').value=id;
   document.getElementById('individualName').value=session.name;
+  document.getElementById('individualSubject').value=session.subject||'';
+  document.getElementById('individualLocation').value=session.locationMode||'';
   document.getElementById('individualDate').value=session.date;
   document.getElementById('individualStart').value=session.startTime||'';
-  const end=document.getElementById('individualEnd');
-  end.value=session.endTime||addHoursToTime(session.startTime,2);end.dataset.auto='false';
+  const end=document.getElementById('individualEnd');end.value=session.endTime||addHoursToTime(session.startTime,2);end.dataset.auto='false';delete end.dataset.duration;
   document.getElementById('individualFee').value=Number(session.fee)||0;
   document.getElementById('individualStatus').value=session.status==='unpaid'?'unpaid':'paid';
   document.getElementById('individualTuteGiven').value=session.tuteGiven?'yes':'no';
@@ -2243,43 +2885,82 @@ function startIndividualEdit(id){
   document.getElementById('individualFormTitle').textContent='Edit Individual Class';
   document.getElementById('saveIndividualBtn').textContent='Update Class';
   document.getElementById('cancelIndividualEditBtn').classList.remove('hidden');
-  document.getElementById('individualFormCard').scrollIntoView({behavior:'smooth',block:'start'});
-  setTimeout(()=>document.getElementById('individualName').focus(),250);
+  document.getElementById('individualRescheduleInfo').classList.add('hidden');
+  updateRecurrenceUI();renderQuickNextButton();
+  document.getElementById('individualFormCard').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>document.getElementById('individualName').focus(),250);
+}
+
+function startIndividualReschedule(id){
+  const session=state.individualSessions.find(s=>s.id===id);if(!session)return;
+  startIndividualEdit(id);
+  reschedulingOriginal={date:session.date,startTime:session.startTime,endTime:session.endTime};
+  document.getElementById('individualFormTitle').textContent='Reschedule Individual Class';
+  document.getElementById('saveIndividualBtn').textContent='Save Reschedule';
+  const box=document.getElementById('individualRescheduleInfo');
+  box.classList.remove('hidden');
+  box.innerHTML=`<strong>Original:</strong> ${escapeHtml(formatDate(session.date))} · ${escapeHtml(formatTime(session.startTime))}–${escapeHtml(formatTime(session.endTime))}<label style="margin-top:8px;color:#1d4ed8"><input id="recordRescheduleNote" type="checkbox" checked style="width:auto;margin-right:6px">Add “Rescheduled from …” to the class note</label>`;
+  setTimeout(()=>document.getElementById('individualDate').focus(),250);
+}
+
+function prepareNextIndividualClass(){
+  if(!lastIndividualTemplate)return;
+  const template={...lastIndividualTemplate};
+  resetIndividualForm();
+  document.getElementById('individualName').value=template.name;
+  document.getElementById('individualSubject').value=template.subject;
+  document.getElementById('individualLocation').value=template.locationMode;
+  document.getElementById('individualFee').value=String(template.fee);
+  document.getElementById('individualStatus').value=template.status==='unpaid'?'unpaid':'paid';
+  document.getElementById('individualTuteGiven').value=template.tuteGiven?'yes':'no';
+  document.getElementById('individualTuteName').value=template.tuteName;
+  document.getElementById('individualNotes').value=template.notes;
+  document.getElementById('individualDate').value=template.nextDate||todayISO();
+  document.getElementById('individualStart').value=template.startTime||'';
+  const end=document.getElementById('individualEnd');end.dataset.duration=String(template.duration||120);end.dataset.auto='template';end.value=template.startTime?addMinutesToTime(template.startTime,template.duration||120):'';
+  document.getElementById('individualFormTitle').textContent=`Add Next Class — ${template.name}`;
+  document.getElementById('individualFormCard').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>document.getElementById('individualDate').focus(),200);
 }
 
 function saveIndividualSession(event){
   event.preventDefault();
-  const name=document.getElementById('individualName').value.trim();
-  const date=document.getElementById('individualDate').value;
-  const startTime=document.getElementById('individualStart').value;
-  const endTime=document.getElementById('individualEnd').value||addHoursToTime(startTime,2);
-  const fee=Number(document.getElementById('individualFee').value);
-  const status=document.getElementById('individualStatus').value==='unpaid'?'unpaid':'paid';
-  const tuteGiven=document.getElementById('individualTuteGiven').value==='yes';
-  const tuteName=document.getElementById('individualTuteName').value.trim();
-  const notes=document.getElementById('individualNotes').value.trim();
-  if(!name||!date||!startTime)return alert('Enter the name, date and start time.');
+  const name=document.getElementById('individualName').value.trim(),subject=document.getElementById('individualSubject').value.trim(),locationMode=document.getElementById('individualLocation').value.trim(),date=document.getElementById('individualDate').value,startTime=document.getElementById('individualStart').value,endTime=document.getElementById('individualEnd').value||addHoursToTime(startTime,2),fee=Number(document.getElementById('individualFee').value),status=document.getElementById('individualStatus').value==='unpaid'?'unpaid':'paid',tuteGiven=document.getElementById('individualTuteGiven').value==='yes',tuteName=document.getElementById('individualTuteName').value.trim();
+  let notes=document.getElementById('individualNotes').value.trim();
+  if(!name||!date||!startTime)return alert('Enter the student name, date and start time.');
   if(!Number.isFinite(fee)||fee<0)return alert('Enter a valid fee.');
+  if(!editingIndividualId&&isStudentArchived(name)){
+    if(!confirm(`${name} is archived. Restore this student and add the class?`))return;
+    setIndividualStudentArchived(name,false);
+  }
   const now=new Date().toISOString();
   if(editingIndividualId){
-    const session=state.individualSessions.find(s=>s.id===editingIndividualId);
-    if(session)Object.assign(session,{name,date,startTime,endTime,fee,status,tuteGiven,tuteName,notes,updatedAt:now});
-    showIndividualFormMessage('Individual class updated.');
+    const session=state.individualSessions.find(s=>s.id===editingIndividualId);if(!session)return;
+    const duplicates=findPotentialDuplicates(name,date,startTime,session.id);
+    if(duplicates.length&&!confirm(`Possible duplicate: ${duplicates.length} class record${duplicates.length===1?'':'s'} for ${name} on ${formatDate(date)} at approximately this time. Save anyway?`))return;
+    let rescheduleHistory=Array.isArray(session.rescheduleHistory)?[...session.rescheduleHistory]:[];
+    if(reschedulingOriginal&&(date!==reschedulingOriginal.date||startTime!==reschedulingOriginal.startTime||endTime!==reschedulingOriginal.endTime)){
+      rescheduleHistory.push({fromDate:reschedulingOriginal.date,fromStart:reschedulingOriginal.startTime,fromEnd:reschedulingOriginal.endTime,toDate:date,toStart:startTime,toEnd:endTime,changedAt:now});
+      if(document.getElementById('recordRescheduleNote')?.checked){
+        const moveNote=`Rescheduled from ${formatDate(reschedulingOriginal.date)} ${formatTime(reschedulingOriginal.startTime)}`;
+        notes=[notes,moveNote].filter(Boolean).join(' | ');
+      }
+    }
+    Object.assign(session,{name,subject,locationMode,date,startTime,endTime,fee,status,tuteGiven,tuteName,notes,rescheduleHistory,updatedAt:now});
+    setLastIndividualTemplate(session);
+    showIndividualFormMessage(reschedulingOriginal?'Individual class rescheduled.':'Individual class updated.');
   }else{
-    state.individualSessions.push({id:uid(),name,date,startTime,endTime,fee,status,tuteGiven,tuteName,notes,createdAt:now,updatedAt:now});
-    showIndividualFormMessage('Individual class added.');
+    const dates=getRequestedSessionDates(date),duplicateDetails=[];
+    dates.forEach(dt=>{const found=findPotentialDuplicates(name,dt,startTime);if(found.length)duplicateDetails.push(`${formatDate(dt)} (${found.length})`)});
+    if(duplicateDetails.length&&!confirm(`Possible duplicate class records were found for ${name} at approximately this time on: ${duplicateDetails.join(', ')}. Add anyway?`))return;
+    const recurringGroupId=dates.length>1?uid():'';
+    const created=dates.map(dt=>({id:uid(),name,subject,locationMode,date:dt,startTime,endTime,fee,status,tuteGiven,tuteName,notes,rescheduleHistory:[],recurringGroupId,createdAt:now,updatedAt:now}));
+    state.individualSessions.push(...created);
+    setLastIndividualTemplate(created[created.length-1]);
+    showIndividualFormMessage(dates.length===1?'Individual class added.':`${dates.length} recurring classes added.`);
   }
-  document.getElementById('individualMonth').value=date.slice(0,7);
-  document.getElementById('individualCalMonth').value=date.slice(0,7);
-  saveState();
-  resetIndividualForm();
-  renderIndividualSessions();
-  const calendarStudent=document.getElementById('individualCalStudent');
-  if(calendarStudent&&[...calendarStudent.options].some(option=>option.value===name)){
-    calendarStudent.value=name;
-    renderIndividualCalendar();
-  }
-  if(editorUnlocked)renderIncomeOverview();
+  document.getElementById('individualMonth').value=date.slice(0,7);document.getElementById('individualCalMonth').value=date.slice(0,7);
+  saveState();resetIndividualForm();renderIndividualSessions();
+  const calendarStudent=document.getElementById('individualCalStudent');if(calendarStudent&&[...calendarStudent.options].some(option=>option.value===name)){calendarStudent.value=name;renderIndividualCalendar()}
+  if(editorUnlocked){renderIncomeOverview();renderIncomeChart();renderBackupSettings()}
 }
 
 function renderIncomeOverview(){
@@ -2305,13 +2986,13 @@ function renderIncomeOverview(){
 
 function exportIndividualExcel(){
   if(typeof XLSX==='undefined')return alert('Excel export library did not load. Check your internet connection.');
-  const month=document.getElementById('individualMonth').value;
-  const search=document.getElementById('individualSearch').value;
-  const status=document.getElementById('individualStatusFilter').value;
-  const sessions=individualSessionsFor(month,search,status);
+  const month=document.getElementById('individualMonth').value,search=document.getElementById('individualSearch').value,status=document.getElementById('individualStatusFilter').value,studentFilter=document.getElementById('individualStudentFilter').value;
+  const sessions=individualSessionsFor(month,search,status,studentFilter);
   if(!sessions.length)return alert('No individual class records to export.');
   const rows=sessions.map(s=>({
-    Name:s.name,
+    'Student Name':s.name,
+    'Subject / Class':s.subject||'',
+    'Location / Mode':s.locationMode||'',
     Date:s.date,
     'Start Time':s.startTime,
     'End Time':s.endTime,
@@ -2320,28 +3001,20 @@ function exportIndividualExcel(){
     'Payment Status':s.status==='paid'?'Paid':'Unpaid',
     'Tute Given':s.tuteGiven?'Yes':'No',
     'Tute Name':s.tuteName||'',
+    'Rescheduled Times':Array.isArray(s.rescheduleHistory)?s.rescheduleHistory.length:0,
     Notes:s.notes||''
   }));
-  const totals=calculateIndividualIncome(month);
-  const wb=XLSX.utils.book_new();
+  const totals=calculateIndividualIncome(month),wb=XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),'Individual Classes');
-  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([
-    ['Period',monthLabel(month)],
-    ['Sessions',totals.count],
-    ['Booked Fees',totals.expected],
-    ['Collected',totals.collected],
-    ['Outstanding',totals.outstanding]
-  ]),'Summary');
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Period',monthLabel(month)],['Sessions',totals.count],['Booked Fees',totals.expected],['Collected',totals.collected],['Outstanding',totals.outstanding]]),'Summary');
   XLSX.writeFile(wb,`Individual_Classes_${month||'All_Time'}.xlsx`);
 }
 
 function monthlyRows(cls,month,search=''){
-  return cls.students.filter(s=>s.name.toLowerCase().includes(search.toLowerCase())).map(s=>{
-    const c=getMonthlyCounts(cls.id,s.id,month);
-    const due=dueAmount(classFee(cls),c.p);
-    const pay=getPayment(cls.id,month,s.id);
-    return {student:s, ...c, due, status:pay.status||'unpaid'};
-  });
+  return cls.students.map(s=>{
+    const c=getMonthlyCounts(cls.id,s.id,month),due=dueAmount(classFee(cls),c.p),pay=getPayment(cls.id,month,s.id);
+    return {student:s,...c,due,status:pay.status||'unpaid'};
+  }).filter(r=>r.student.name.toLowerCase().includes(search.toLowerCase())).filter(r=>!r.student.archived||r.total>0||r.status==='paid');
 }
 
 function renderReport(){
@@ -2415,6 +3088,14 @@ function refreshAll(){
   renderReport();
   renderCalendar();
   renderIndividualSessions();
+}
+
+function downloadBackup(){
+  state.settings.lastBackupAt=new Date().toISOString();
+  saveState();
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download=`attendance-backup-${todayISO()}.json`;a.click();URL.revokeObjectURL(url);
+  renderIndividualDashboard();if(editorUnlocked)renderBackupSettings();
 }
 
 function exportExcel(){
@@ -2554,6 +3235,7 @@ document.getElementById('calMonth').value=currentMonth();
 document.getElementById('individualMonth').value=currentMonth();
 document.getElementById('individualCalMonth').value=currentMonth();
 document.getElementById('incomeMonth').value=currentMonth();
+document.getElementById('yearSummaryYear').value=String(new Date().getFullYear());
 resetIndividualForm();
 
 ['attClass','attDate','attSearch'].forEach(id=>document.getElementById(id).addEventListener(id==='attSearch'?'input':'change',renderAttendance));
@@ -2563,59 +3245,77 @@ document.getElementById('calClass').addEventListener('change',()=>{refreshCalend
 document.getElementById('calStudent').addEventListener('change',renderCalendar);
 document.getElementById('calMonth').addEventListener('change',renderCalendar);
 document.getElementById('editorSearch').addEventListener('input',renderEditor);
+document.getElementById('individualArchiveSearch').addEventListener('input',renderEditor);
 document.getElementById('tuteCountClass').addEventListener('change',refreshTuteDistribution);
 document.getElementById('tuteCountLesson').addEventListener('change',refreshTuteDistribution);
 
 document.getElementById('individualForm').addEventListener('submit',saveIndividualSession);
 document.getElementById('cancelIndividualEditBtn').addEventListener('click',resetIndividualForm);
+document.getElementById('individualRepeatMode').addEventListener('change',updateRecurrenceUI);
+document.getElementById('addRepeatDateBtn').addEventListener('click',()=>{
+  const picker=document.getElementById('individualRepeatDatePicker'),date=picker.value;if(!date)return alert('Choose a date first.');
+  selectedRepeatDates=[...new Set([...selectedRepeatDates,date])].sort();picker.value='';renderRepeatDateChips();
+});
+document.getElementById('quickNextClassBtn').addEventListener('click',prepareNextIndividualClass);
+document.getElementById('dashboardAddClassBtn').addEventListener('click',()=>{resetIndividualForm();document.getElementById('individualFormCard').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>document.getElementById('individualName').focus(),200)});
 document.getElementById('individualStart').addEventListener('change',()=>{
   const start=document.getElementById('individualStart').value,end=document.getElementById('individualEnd');
+  if(end.dataset.auto==='template'&&end.dataset.duration){end.value=addMinutesToTime(start,Number(end.dataset.duration)||120);return}
   if(!end.value||end.dataset.auto==='true'){end.value=addHoursToTime(start,2);end.dataset.auto='true'}
 });
-document.getElementById('individualEnd').addEventListener('input',e=>e.target.dataset.auto='false');
+document.getElementById('individualEnd').addEventListener('input',e=>{e.target.dataset.auto='false';delete e.target.dataset.duration});
 document.getElementById('individualMonth').addEventListener('change',renderIndividualSessions);
+document.getElementById('individualStudentFilter').addEventListener('change',renderIndividualSessions);
 document.getElementById('individualSearch').addEventListener('input',renderIndividualSessions);
 document.getElementById('individualStatusFilter').addEventListener('change',renderIndividualSessions);
 document.getElementById('individualCalStudent').addEventListener('change',renderIndividualCalendar);
 document.getElementById('individualCalMonth').addEventListener('change',renderIndividualCalendar);
 document.getElementById('individualAllTimeBtn').addEventListener('click',()=>{document.getElementById('individualMonth').value='';renderIndividualSessions()});
 document.getElementById('individualExcelBtn').addEventListener('click',exportIndividualExcel);
+document.getElementById('yearSummaryYear').addEventListener('input',renderYearlySummary);
 document.getElementById('incomeMonth').addEventListener('change',renderIncomeOverview);
 document.getElementById('incomeCurrentMonthBtn').addEventListener('click',()=>{document.getElementById('incomeMonth').value=currentMonth();renderIncomeOverview()});
 document.getElementById('incomeAllTimeBtn').addEventListener('click',()=>{document.getElementById('incomeMonth').value='';renderIncomeOverview()});
+document.getElementById('incomeChartMonths').addEventListener('change',renderIncomeChart);
+
+document.getElementById('saveBackupReminderBtn').addEventListener('click',()=>{
+  state.settings.backupReminderDays=Math.max(1,Number(document.getElementById('backupReminderDays').value)||7);saveState();renderBackupSettings();renderIndividualDashboard();
+});
+document.getElementById('saveFirebasePrepBtn').addEventListener('click',()=>{
+  state.settings.firebaseProjectId=document.getElementById('firebaseProjectId').value.trim();saveState();renderBackupSettings();alert(state.settings.firebaseProjectId?'Firebase Project ID saved. Cloud sync is still disabled until a secure Firebase connection is configured.':'Firebase Project ID cleared.');
+});
 
 document.getElementById('addClassBtn').addEventListener('click',()=>{
   const name=document.getElementById('newClassName').value.trim(),type=document.getElementById('newClassType').value;
   if(!name)return alert('Enter a class name.');
-  state.classes.push({id:uid(),name,type,students:[],schedule:{days:[],start:'',end:''}});
-  document.getElementById('newClassName').value='';saveState();refreshAll();
+  state.classes.push({id:uid(),name,type,students:[],schedule:{days:[],start:'',end:''}});document.getElementById('newClassName').value='';saveState();refreshAll();
 });
-document.getElementById('saveFeesBtn').addEventListener('click',()=>{
-  state.fees.normal=Number(document.getElementById('normalFee').value)||0;
-  state.fees.paper=Number(document.getElementById('paperFee').value)||0;
-  saveState();refreshAll();alert('Fee settings saved.');
-});
+document.getElementById('saveFeesBtn').addEventListener('click',()=>{state.fees.normal=Number(document.getElementById('normalFee').value)||0;state.fees.paper=Number(document.getElementById('paperFee').value)||0;saveState();refreshAll();alert('Fee settings saved.')});
 document.getElementById('excelBtn').addEventListener('click',exportExcel);
 document.getElementById('pdfBtn').addEventListener('click',exportPDF);
-
-document.getElementById('exportBtn').addEventListener('click',()=>{
-  const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
-  a.href=url;a.download='attendance-backup.json';a.click();URL.revokeObjectURL(url);
-});
+document.getElementById('exportBtn').addEventListener('click',downloadBackup);
 document.getElementById('importFile').addEventListener('change',async e=>{
   const file=e.target.files[0];if(!file)return;
   try{state=migrate(JSON.parse(await file.text()));saveState();refreshAll();alert('Data imported successfully.')}catch{alert('Invalid backup file.')}
   e.target.value='';
 });
-document.getElementById('resetBtn').addEventListener('click',()=>{
-  if(!confirm('Reset institute classes, individual classes, attendance, payments and password settings?'))return;
-  state=clone(defaultState);saveState();editorUnlocked=false;openView('attendance');refreshAll();
-});
+document.getElementById('resetBtn').addEventListener('click',()=>{if(!confirm('Reset institute classes, individual classes, attendance, payments, archives and password settings?'))return;state=clone(defaultState);lastIndividualTemplate=null;saveState();editorUnlocked=false;openView('attendance');refreshAll()});
 document.getElementById('changePasswordBtn').addEventListener('click',()=>showPasswordModal('change'));
 document.getElementById('lockBtn').addEventListener('click',()=>{editorUnlocked=false;openView('attendance')});
 document.getElementById('modalCancel').addEventListener('click',closePasswordModal);
 document.getElementById('modalConfirm').addEventListener('click',confirmPasswordModal);
 document.getElementById('passwordFields').addEventListener('keydown',e=>{if(e.key==='Enter')confirmPasswordModal()});
+document.getElementById('individualDayModalClose').addEventListener('click',closeIndividualDayModal);
+document.getElementById('individualDayModalCloseTop').addEventListener('click',closeIndividualDayModal);
+document.getElementById('individualDayModal').addEventListener('click',event=>{if(event.target.id==='individualDayModal')closeIndividualDayModal()});
+document.getElementById('studentProfileClose').addEventListener('click',closeStudentProfileModal);
+document.getElementById('studentProfileCloseTop').addEventListener('click',closeStudentProfileModal);
+document.getElementById('studentProfileModal').addEventListener('click',event=>{if(event.target.id==='studentProfileModal')closeStudentProfileModal()});
+document.addEventListener('keydown',event=>{
+  if(event.key!=='Escape')return;
+  if(!document.getElementById('individualDayModal').classList.contains('hidden'))closeIndividualDayModal();
+  if(!document.getElementById('studentProfileModal').classList.contains('hidden'))closeStudentProfileModal();
+});
 
 window.addEventListener('beforeinstallprompt',e=>{
   e.preventDefault();pendingInstallPrompt=e;document.getElementById('installBtn').classList.remove('hidden');
@@ -2632,6 +3332,7 @@ if('serviceWorker' in navigator && location.protocol!=='file:'){
 
 refreshAll();
 updateWorkspaceVisibility();
+setInterval(()=>{renderIndividualDashboard();if(editorUnlocked)renderBackupSettings()},60*60*1000);
 </script>
 
 <script>
